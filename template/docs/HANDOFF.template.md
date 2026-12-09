@@ -21,6 +21,11 @@
 - [a decision only the owner can make, with the options and your recommendation]
 - None. *(Write "None." when there is nothing: an empty section reads as forgotten.)*
 
+## Decisions made
+
+- [one line per judgment call made without asking: what was chosen, and the alternative. The owner reviews these at the close and accepts or reverses each; a line stays until they have answered (ADR 021 of the workflow repository).]
+- None.
+
 ## New since the last handoff
 
 - [a trap or a fact learned this session that the next one needs. At the close, move each to `docs/reference/GOTCHAS.md` or an ADR and delete it here.]

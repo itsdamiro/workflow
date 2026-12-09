@@ -7,7 +7,7 @@ This file is a contents page: short on purpose. The substance is one level down,
 ## Start here
 
 1. Read `docs/HANDOFF.md`: where the work stands and what is next.
-2. Read `docs/COLLABORATION_STANDARDS.md` and `docs/CODE_QUALITY_STANDARDS.md`. They are binding, not background: candid over flattering, state written through to files, evidence before "done", no simulated delays, ask rather than guess.
+2. Read `docs/COLLABORATION_STANDARDS.md` and `docs/CODE_QUALITY_STANDARDS.md`. They are binding, not background: candid over flattering, state written through to files, evidence before "done", no simulated delays, and a short list of decisions that wait for the owner ("When to ask", plus "Owner decides" below); everything else is decided and logged.
 3. Closing a slice of work follows `docs/CLOSING_A_SLICE.md`.
 
 ## Primary commands
@@ -26,6 +26,10 @@ This file is a contents page: short on purpose. The substance is one level down,
 ## Project-specific rules
 
 [Architecture constraints, safety boundaries, naming, performance limits: anything that is true of this project only.]
+
+## Owner decides
+
+[This project's additions to the ask-list in `docs/COLLABORATION_STANDARDS.md`, "When to ask". Everything on neither list is decided and logged. Write "None." when there are none.]
 
 ## Contents of the rest
 

@@ -20,8 +20,8 @@ Every rule either caught a real bug, closed a real gap, or prevented a real kind
 
 These are standing working-practice rules, not audit findings — they apply to every task, not just a cleanup pass.
 
-- **Think before coding.** Ask 1–3 clarifying questions on ambiguous requests instead of guessing — no more; over-asking is its own way of stalling. State the implementation steps before executing them on anything non-trivial, and surface any edge cases or conflicts with the existing architecture up front, before they turn into a mid-task surprise. Treat a design critique or question as a discussion prompt, not an order to go implement something — confirm scope first.
-- **Touch only what the task requires.** A bug fix doesn't need surrounding cleanup bundled in; a one-shot change doesn't need a new abstraction built around it. If a rule-set adoption or similar task genuinely requires fixing a few small pre-existing issues to start clean (see §2), say so explicitly and keep it small — that's a stated exception, not a license for drive-by refactors.
+- **Think before coding.** On anything non-trivial, write the implementation steps, edge cases and any conflict with the existing architecture into the working notes before starting, so they surface before they turn into a mid-task surprise. Then proceed. Whether to stop and ask is decided only by `COLLABORATION_STANDARDS.md`, "When to ask"; when a question is needed, ask 1 to 3, no more. A design critique or question from the owner is a discussion prompt: answer it, and build only once the owner asks for the change.
+- **Touch only what the task requires.** A bug fix doesn't need surrounding cleanup bundled in; a one-shot change doesn't need a new abstraction built around it. If a rule-set adoption or similar task genuinely requires fixing a few small pre-existing issues to start clean (see `docs/reference/CODE_REVIEW_STANDARDS.md` §2), say so explicitly and keep it small — that's a stated exception, not a license for drive-by refactors.
 - **Diagnose before guessing.** When an implementation fails or stalls, find the actual root cause before changing anything else. Trial-and-error edits made without understanding *why* the last one didn't work tend to compound rather than converge.
 - **Simplest solution, fewest lines.** Default to the most direct implementation that satisfies the request. Prefer composing existing primitives over adopting a new framework or pattern for one use case.
 - **No new dependency without a decision record.** This is the hard-gate version of §9 below, specifically for dependencies: don't add one because it's convenient. Before proposing one, check it's modular (no pulling in a large tool to use one function) and license-compatible with the project; the resulting decision record must weigh it against at least one lighter alternative, not just justify the choice made.
@@ -49,7 +49,7 @@ These are standing working-practice rules, not audit findings — they apply to 
 
 - Plain-language explanations for a non-coder stakeholder — translate a rule code or a stack trace into what it actually means ("this piece of state was accidentally shared between every instance instead of being separate per object"), not just the label.
 - Clearly distinguish "I fixed X" (verified) from "I'm flagging X for your judgment" (a real risk or tradeoff, not a clear-cut bug).
-- Ask before large, risky, or hard-to-reverse changes (a mechanical reformat touching every file, a new standing dependency). A short confirmation costs little; redoing unwanted work costs a lot.
+- Large or hard-to-reverse changes, such as a reformat touching every file or a new dependency, wait for the owner's yes. The full list is `COLLABORATION_STANDARDS.md`, "When to ask".
 - State findings and decisions directly. Skip narrating the process ("I'm now going to...") — say what you found and what you did about it.
 
 ## 11. Zero-bloat, applied to tooling too
