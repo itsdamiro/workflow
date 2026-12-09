@@ -24,3 +24,4 @@ Lightweight records for anything durable. Format: `TEMPLATE.md`. Standard: `docs
 | [018](018-brands-and-the-board-in-the-vault.md) | Brands have their own vault folder, and their images live in a gitignored `Board/` folder beside it | Accepted |
 | [019](019-gates-in-ci-cloud-and-routines-deferred.md) | Gates run in CI for every project; cloud sessions and routines wait for a job that needs them | Accepted |
 | [020](020-the-close-commits-the-vaults-generated-notes.md) | The close commits the vault's generated notes by path, and pushes the vault beside the project | Accepted |
+| [021](021-ask-only-for-listed-decisions.md) | The assistant asks only for decisions on a short list, and logs the rest for review at the close | Accepted |
