@@ -10,26 +10,27 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 05:28; doing: nothing, slice closed: both slices of `round/quiet-push` are committed and pushed, and every gate passes; next: step 1 below.
+- **Last active:** 2026-12-23 05:30; doing: nothing, slice closed: the owner approved the merge of `round/quiet-push` on 2026-12-23; next: step 1 below.
 - **Active branch:** `round/quiet-push` until it is merged, then none; the next work starts a new `round/<name>` from main.
 - **Working on:** nothing. The round holds two slices. The git-safety hook lets a plain `git push origin round/<name>` through without a prompt (ADR 029). The full close's steps and the vault-path lookup are each kept in one file, `docs/sop/handoff-full.md`, and the template is on version 23.
 - **Full gates:** about 65 s in one run (2026-12-23); `vault-sync-test` and `close-slice-test` are the slowest. The live hook and the live mod load from this checkout, so whatever branch it is on is the one in use.
 
 ## Next, in order
 
-1. The owner walks the round ("Your walk"), then says whether to merge it. Done when `round/quiet-push` is merged with a merge commit, main is pushed and the branch is deleted locally and on GitHub (`CONTRIBUTING.md`).
+1. If `git branch -a --no-merged origin/main --list '*round/*'` still lists `round/quiet-push`, merge it with a merge commit, push main and delete the branch: the owner said yes on 2026-12-23. The full close (`/handoff full`: the vault sync, the stats row, the pattern scan) has not run for this round; the owner starts it, and `docs/sop/handoff-full.md` says how it goes after a merge.
 2. Carry out the owner's answers to the questions under "Waiting on the owner", each yes as a slice on a round's branch.
 3. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Your walk
 
-- PUSH-1: in a Claude Code session, let the assistant run `git push -u origin round/quiet-push`. Expect no question from the git-safety hook; Claude Code's own permission settings may still ask.
+Merged before the walk, on the owner's word; these can still be tried.
+
+- PUSH-1: in a Claude Code session, let the assistant run `git push -u origin round/<name>` on the next round's branch. Expect no question from the git-safety hook; Claude Code's own permission settings may still ask.
 - PUSH-2: ask it to run `git push --dry-run origin main`, which sends nothing. Expect a question that says to confirm the push; answer no.
 - PUSH-3 (a forced push stays blocked) has nothing to see by hand; the hook's tests cover it.
 
 ## Waiting on the owner
 
-- Whether to merge `round/quiet-push`. Recommendation: yes, after the walk.
 - Whether ADR 005 and ADR 021 get a one-line pointer to ADR 022 and 023, which replace their wording on commit, push and the two closes. The owner asked on 2026-12-23 whether this is standard practice and has not said yes. Recommendation: yes, one line each and no rewriting.
 - Whether the git-safety hook should also read a command that follows a single `&`. Today `sleep 1 & git push origin main` passes unread, and so would any blocked command there; it was so before this round. Recommendation: yes, as its own slice with tests.
 
