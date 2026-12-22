@@ -102,19 +102,9 @@ The script only overwrites notes marked `generated: true`. It never touches a no
 
 ## 7. `/handoff`
 
-Two closes (ADR 023). **Light**, for a slice in the middle of a round (`docs/sop/handoff.md`): commit the slice's named files, rewrite `docs/HANDOFF.md` with its heartbeat line, push the round's branch, report in a line. **Full**, once, at the handoff for the owner's walk and started by the owner (`docs/sop/handoff-full.md`): the table below. `/handoff` is the light close and `/handoff full` (or `check`) the full one; on a project with no round branch, `/handoff` runs the full steps without those marked *check* or the walk list.
+Two closes (ADR 023). **Light**, for a slice in the middle of a round (`docs/sop/handoff.md`): commit the slice's named files, rewrite `docs/HANDOFF.md` with its heartbeat line, push the round's branch, report in a line. **Full**, once, at the handoff for the owner's walk and started by the owner (`docs/sop/handoff-full.md`). `/handoff` is the light close and `/handoff full` (or `check`) the full one; on a project with no round branch, `/handoff` runs the full steps without those marked *check* or the walk list.
 
-| Step of the full close | Who |
-|---|---|
-| *check:* review what no slice review has read, for correctness (`/code-review`) and for over-engineering, before the commit | model reviews, owner decides |
-| run every gate (ADR 022), then commit what is left by name | script and model |
-| run the vault sync, the stats line and the lint, as one script (`scripts/close_slice.py`), which then commits the vault's changed `generated: true` notes by path (ADR 020) | script |
-| scan the round's diff for a reusable pattern (cites file and lines; "none" is a valid result; drafts wait quietly) | model drafts, owner accepts when they choose |
-| propose captures, new notes and appended lines for the owner's side of the vault (ADR 017); written by `scripts/vault_write.py` only on the owner's yes | model proposes, owner approves, script writes |
-| draft and commit `docs/HANDOFF.md`, with "Your walk" | model drafts, owner accepts |
-| *check:* test the handoff with a fresh reader and the six questions | fresh session or another model |
-| push the branch, and the vault where ADR 020 allows, when the lint has no error | script and model |
-| report, short: what was pushed, what failed or was refused, the vault notes created and updated (by path; the close script lists them), what needs the owner | script and model |
+The steps are in that file only. Who does what is the design: scripts run the gates, the vault sync, the stats line and the lint, and commit the vault's generated notes (ADR 020); a model reviews the diff, scans it for patterns, proposes notes for the owner's side of the vault (ADR 017) and drafts the handoff; a fresh reader tests the handoff; the owner accepts, and nothing is written on their side of the vault without their yes.
 
 The stats line records the day, commit, commits since the last row, their first and last subject, and the context size at close, from the adapter (`adapters/claude/context-report/last_context.py` under Claude Code, ADR 015); `close_slice.py` runs it.
 

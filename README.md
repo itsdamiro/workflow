@@ -8,7 +8,7 @@ A model-agnostic workflow for AI-assisted software projects: decisions, handoffs
 
 An AI assistant starts every session knowing nothing, and long sessions get expensive because the whole conversation is re-read on every message. This project makes three things cheap:
 
-1. **Handing a session over.** `/handoff` closes a slice of work light: it commits, pushes the round's branch and writes the handoff. `/handoff full` runs once per round, before the owner's walk: every gate, the vault, a scan for patterns, a stats row, a review of what was not reviewed yet, a fresh-reader test of the handoff and a list for the walk.
+1. **Handing a session over.** `/handoff` closes a slice of work light: it commits, pushes the round's branch and writes the handoff. `/handoff full` runs once per round, before the owner's walk, and adds every gate, the vault and the reviews (`docs/sop/handoff-full.md`).
 2. **Remembering decisions.** Each project keeps decision records (ADRs); a script turns them into short, linked notes.
 3. **Connecting ideas across projects and outside sources.** The notes live in one Obsidian vault, organised by project, concept and pattern, so a decision in one project can meet an idea from another.
 

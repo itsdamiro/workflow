@@ -1,6 +1,6 @@
 # SOP: the full close
 
-For any assistant. It runs once per round, at the handoff for the owner's walk (ADR 023), when the owner asks for it: `/handoff full`, `/handoff check` or the same in words. That request is the owner's go-ahead to commit and push the work and the vault's generated notes (ADR 005, ADR 020), and nothing else; nothing here merges to main. You need the project's repo, the vault path and the owner. A slice in the middle of a round never needs this file: `docs/sop/handoff.md`.
+For any assistant. It runs once per round, at the handoff for the owner's walk (ADR 023), when the owner asks for it: `/handoff full`, `/handoff check` or the same in words. That request is the owner's go-ahead to commit and push the work and the vault's generated notes (ADR 005, ADR 020), and nothing else; nothing here merges to main. You need the project's repo, the vault path and the owner. The vault path comes from the owner's message, else from the `Vault for /handoff` line of the project's contents page (`CLAUDE.md` or `GEMINI.md`), else from the top of its `docs/HANDOFF.md` (projects on a template before version 22), else ask; do not guess one. A slice in the middle of a round never needs this file: `docs/sop/handoff.md`.
 
 On a project with no round branch, `/handoff` runs these steps for each slice, without "The checks" and "Your walk"; `full` adds both. If the diff then changed a script, a hook, an adapter or a decision record's Decision section and the checks were not run, the report says so in one line.
 
