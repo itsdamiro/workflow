@@ -26,3 +26,4 @@ These are strict, not aspirational.
 - **Each round of work has its own branch**, `round/<n>` or `round/<name>`, cut from `main`. Every slice is committed and pushed there once its fast gates pass, and CI runs the full gates on each push.
 - **`main` changes only when the owner merges a round**, after walking through it, with the full gates green on the commit being merged. Nobody commits to `main` directly, and nothing is force-pushed.
 - A round is merged with a merge commit, not squashed, so git can tell that it is merged; the branch is then deleted.
+- **After a merge, move the live copy**: `git -C ../workflow-live checkout --detach main`, once local `main` holds the merge. `workflow-live` is a second worktree of this repository, always on main, and the hook, the skills and the mod in use load from it (ADR 030). Nothing is edited or committed there. A round's change to any of them is in use only after this step.
