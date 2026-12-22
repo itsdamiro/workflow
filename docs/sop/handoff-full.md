@@ -4,6 +4,8 @@ For any assistant. It runs once per round, at the handoff for the owner's walk (
 
 On a project with no round branch, `/handoff` runs these steps for each slice, without "The checks" and "Your walk"; `full` adds both. If the diff then changed a script, a hook, an adapter or a decision record's Decision section and the checks were not run, the report says so in one line.
 
+**If the round is already merged**, `git diff origin/main...HEAD` is empty and would make the reviews and the pattern scan pass without reading anything. Use the diff from the commit in the stats note's last row before this close instead. Nothing is committed to main: the handoff and any fix go on a new `round/<name>` branch, and the report says that it waits for the owner's merge.
+
 The test for every step is whether it asks for the owner's attention. Do the work quietly; the report names what needs them, and always what changed in the vault.
 
 ## Steps
