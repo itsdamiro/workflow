@@ -8,7 +8,7 @@ A model-agnostic workflow for AI-assisted software projects: decisions, handoffs
 
 An AI assistant starts every session knowing nothing, and long sessions get expensive because the whole conversation is re-read on every message. This project makes three things cheap:
 
-1. **Handing a session over.** One procedure, `/handoff`, closes a slice of work: it commits and pushes the slice, updates the vault, scans for patterns, writes the handoff, adds a stats row and reports. `/handoff full` adds a `/code-review` and an over-engineering review of the slice's diff before the commit and a fresh-reader test of the handoff.
+1. **Handing a session over.** `/handoff` closes a slice of work light: it commits, pushes the round's branch and writes the handoff. `/handoff full` runs once per round, before the owner's walk: every gate, the vault, a scan for patterns, a stats row, a review of what was not reviewed yet, a fresh-reader test of the handoff and a list for the walk.
 2. **Remembering decisions.** Each project keeps decision records (ADRs); a script turns them into short, linked notes.
 3. **Connecting ideas across projects and outside sources.** The notes live in one Obsidian vault, organised by project, concept and pattern, so a decision in one project can meet an idea from another.
 
@@ -46,7 +46,7 @@ template/adopt.sh <path-to-project> --check                     # later: report 
 
 It creates what is missing, never overwrites, adds the ignore block for assistant files, and installs a `commit-msg` git hook that refuses an attribution trailer, whatever tool made the commit. Then:
 
-1. Fill in the blanks in `CLAUDE.md` and `scripts/gates.conf` (one check per line: `name | directory | command`), and run `scripts/gates` until it shows what you expect.
+1. Fill in the blanks in `CLAUDE.md` and `scripts/gates.conf` (one check per line: `name [tier] | directory | command`), and run `scripts/gates` until it shows what you expect. Mark the quick ones `fast`: `scripts/gates --fast` is what each slice runs.
 2. List generated-output folders in `.claude/git-safety.deny-add`; the hook then blocks `git add <folder>`.
 3. Write `docs/HANDOFF.md` (under 60 lines, volatile facts only) and test it with `docs/sop/check-a-handoff.md`.
 4. Add the section of `template/CONTRIBUTING.snippet.md` to the project's `CONTRIBUTING.md`, with your own identity.
@@ -68,7 +68,7 @@ python3 scripts/stats_line.py <project-path> <vault-path> --context-tokens <N>  
 python3 adapters/claude/context-report/last_context.py   # Claude Code: prints N for the current session, or exits 1 with nothing
 ```
 
-Adds one row to `<vault>/Projects/<name>/<name> - Stats.md`: the day, the commit, the commits since the last row and their first and last subject. Earlier rows are never rewritten, and a second run on the same commit changes nothing. `/handoff` runs both. See ADR 014 and ADR 015.
+Adds one row to `<vault>/Projects/<name>/<name> - Stats.md`: the day, the commit, the commits since the last row and their first and last subject. Earlier rows are never rewritten, and a second run on the same commit changes nothing. `/handoff full` runs both. See ADR 014 and ADR 015.
 
 ### Check the vault
 
@@ -80,7 +80,7 @@ Read-only. Errors (bad frontmatter, a missing field, a broken link, a bad tag, a
 
 ### Each slice of work
 
-Decide first (a decision record), then build with tests, then close the slice with `docs/CLOSING_A_SLICE.md`. The last step is the handoff: tell any assistant "follow `docs/sop/handoff.md`", then start the next session fresh from `docs/HANDOFF.md`.
+`docs/DEVELOPMENT_PROCESS.md` explains the whole path, from idea to merge, and why each step exists. In short: decide first (a decision record), then build with tests on the round's branch, then close the slice with `docs/CLOSING_A_SLICE.md`. The last step is the handoff: tell any assistant "follow `docs/sop/handoff.md`", then start the next session fresh from `docs/HANDOFF.md`.
 
 ### Planned (not built)
 
@@ -88,6 +88,7 @@ Decide first (a decision record), then build with tests, then close the slice wi
 
 ## Where to read
 
+- `docs/DEVELOPMENT_PROCESS.md`: how a piece of work moves, and why.
 - `docs/SPEC.md`: the design.
 - `docs/decisions/`: why each choice was made, with the alternatives rejected.
 - `docs/sop/`: the step-by-step procedures.

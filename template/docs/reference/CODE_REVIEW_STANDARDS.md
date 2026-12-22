@@ -1,6 +1,6 @@
 # Code Review Standards
 
-> Read when the task changes or reviews code. The always-read part is `docs/CODE_QUALITY_STANDARDS.md`; section numbers here are the old ones, so a citation such as "§5" still finds its text.
+> Read when the task changes or reviews code, when slices run in parallel, or when the full gates are slow (the last two sections). The always-read part is `docs/CODE_QUALITY_STANDARDS.md`; section numbers here are the old ones, so a citation such as "§5" still finds its text.
 
 ## 0. Code rules (the rest of §0 is in `CODE_QUALITY_STANDARDS.md`)
 
@@ -50,3 +50,27 @@ If someone asks "have we really checked everything," the honest answer names whi
 - Build the smallest, most accurate local type that reflects what the code actually does at runtime — including fields a third-party library mutates onto an object after the fact — rather than the broadest type that happens to compile.
 - After a typing pass, verify **both** the linter and the type checker. A change can be lint-clean and still fail type-checking, or vice versa; neither substitutes for the other.
 - When removing a cast or an `any`, re-derive the actually-correct type. Don't stop the moment the red squiggly disappears — a wrong-but-quiet type is worse than an honest, visible `any`.
+
+## Parallel slices
+
+One worktree and one branch per slice, for slices that do not touch the same files. Only the session on the round's branch edits `docs/HANDOFF.md`; its heartbeat names each open worktree and when that one last committed.
+
+```
+git worktree add ../<project>-<slice> -b slice/<slice> round/<n>   # a new worktree has no ignored files: copy CLAUDE.md and .claude/ into it
+# in the worktree: build, fast gates, review, commit; do not push slice/<slice>, since a rebase would then need a force-push
+git rebase round/<n>                       # in the worktree; settle conflicts here, then run the fast gates again
+git merge --ff-only slice/<slice>          # in the main checkout, on round/<n>; then push the round
+git worktree remove ../<project>-<slice> && git branch -d slice/<slice>
+```
+
+## Making the full gates faster
+
+The full gates run in CI on every push and before the owner's walk, so their length decides how late a failure is heard and how long a finished round waits. The template cannot shorten them for a project; this is the order that works.
+
+1. **Time each gate first.** `scripts/gates` prints the seconds each one took, and `time scripts/gates` gives the whole run. Write the total and the slowest gate in the handoff ("Full gates"), with the date. *Why: the slowest gate is often not the one people blame, and a run that grows a little each week is noticed only against a written number.*
+2. **Look inside the slowest one.** Ask the runner for its slowest tests (`pytest --durations=20`; Playwright's own report lists them). A few tests with fixed sleeps, or a server started again for every file, often hold most of the time. *Why: removing waste is cheaper than sharing it out, and splitting a wasteful suite pays for the waste on every worker.*
+3. **Split the slow suite across workers.** Browser and end-to-end tests spend most of their time waiting, so they gain the most. On one machine: Playwright's `--workers=4`, or `pytest -n auto` (it needs `pytest-xdist`, a dependency, so ask first). Across CI machines: a job matrix with `--shard=1/4` to `--shard=4/4`, in the project's own copy of `gates.yml`. Each added shard repeats the setup, so stop when setup takes longer than the tests. *Why: a serial suite leaves the machine idle while each page loads.*
+4. **Make the tests independent before splitting them.** Each worker gets its own port, data folder and database; no test relies on one that ran before it. Run the split suite several times before trusting it. *Why: tests that share state pass in order and fail at random in parallel, and a gate that fails at random teaches everyone to ignore red.*
+5. **Run gates that do not depend on each other as separate CI jobs,** each naming its own (`scripts/gates browser`), with one job for the rest. Check that every gate in `gates.conf` is named by some job. *Why: the run then lasts as long as its slowest job, not the sum, and a gate no job names is a gate that was dropped.*
+
+Do not use more workers than the machine has cores and memory for: an overloaded machine makes timeouts fail that have nothing to do with the change. And do not shorten a run by dropping a test, raising a retry count or loosening a check; that changes what a pass means.

@@ -28,7 +28,7 @@ These are standing working-practice rules, not audit findings — they apply to 
 
 ## 7. Verification discipline — no claiming done without evidence
 
-- Every gate the project has must pass before any change is reported complete — typecheck, lint, the full test suite, and the build, not whichever subset is quickest to run. Re-run them after every meaningful edit, not only once at the very end.
+- Every gate the project has must pass before a round is handed to the owner or merged — typecheck, lint, the full test suite, and the build. A slice inside a round closes on the fast tier plus the tests of what it touched, and is reported as exactly that, not as "all gates pass" (`CLOSING_A_SLICE.md`, "The two tiers"). Re-run the fast tier after every meaningful edit, not only once at the very end.
 - If there's a build step, it must succeed — and for anything UI-facing, actually load the feature and interact with it, don't just trust a green build.
 - If you can't verify something yourself (no browser available, can't run the affected service, etc.), **say so explicitly** rather than inferring success from static checks alone. "Typecheck and lint are clean; I couldn't click through the UI myself — can you take a look?" beats a confident claim that can't be backed up.
 - Read the actual diff before it's committed, not just a summary of the intended change — this is what catches anything that slipped in beyond the stated scope.
@@ -84,7 +84,7 @@ Rules:
 
 - **Brief it like a colleague who has seen nothing**: the goal, the files, the constraints, what "done" looks like, and the shape of the report. It does not see the conversation.
 - **Fork when the side task needs the conversation.** Where the assistant can fork the conversation (a copy that knows everything so far and reuses its cache), a fork fits a side task that depends on decisions made only in the conversation, which a fresh subagent cannot see. A fresh subagent still fits a review or a check of a claim, because a fork inherits the author's assumptions.
-- **Read-only unless the task is to edit, and then it owns its files.** Two writers on one file lose work. For parallel edits use separate worktrees. A mutation run owns the file it mutates, so never two at once on one file.
+- **Read-only unless the task is to edit, and then it owns its files.** Two writers on one file lose work. For parallel edits use separate worktrees (`docs/reference/CODE_REVIEW_STANDARDS.md`, "Parallel slices"). A mutation run owns the file it mutates, so never two at once on one file.
 - **It does not commit, push, or change shared state** (settings, data folders, a port in use). The owner's go-ahead rule and the git-safety hook apply to it as to you. Scratch servers get their own port, and it stops only its own.
 - **Its report is a claim, not evidence.** Verify what matters (§7) before relying on it or repeating it as fact; they overclaim and miss things like anyone.
 - **Spend what the task earns.** Each agent costs a full context; fan out when the work is independent and large, not by habit. Prefer one focused agent over five vague ones.

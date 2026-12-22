@@ -9,4 +9,4 @@ The checklist lives in the project, not here: read `docs/CLOSING_A_SLICE.md` and
 
 If the file is missing, the project has not adopted the template: say so and offer to run the template's `adopt.sh <project>` (the `template/` folder of the workflow repository). Do not improvise a different checklist.
 
-Run commands the project already has (`scripts/gates`, `scripts/mutate.py`) instead of retyping them. Commit and push only when the owner says so.
+Run commands the project already has (`scripts/gates`, `scripts/mutate.py`) instead of retyping them. Commit and push on the round's branch as the checklist says; nothing goes to main without the owner's word.

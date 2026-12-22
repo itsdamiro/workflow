@@ -45,3 +45,9 @@ tags: [type/decision, status/accepted, project/workflow, topic/architecture]
 - **Done:** `template/ci/gates.yml` uses `actions/checkout@v7` (Node 24) and `runs-on: ubuntu-24.04`; the template is version 19.
 - **Cost:** the runner label is bumped by hand when Ubuntu 24.04 nears its end. Projects that already adopted version 18 keep their own copy and see the difference in `adopt.sh --check`.
 - **Alternative rejected:** staying on `ubuntu-latest`. It becomes right if a surprise red run from a migration costs less than keeping a pin current.
+
+## Amendment (2026-12-23): CI runs the full tier on a round's branch, and the handoff is committed
+
+- **Why:** a slice waited on a full local run that CI would have done after a push, and work kept on one machine was lost to a reboot. The owner approved the change on 2026-12-23 (ADR 022).
+- **Decided:** the workflow file does not change: it already runs `scripts/gates`, which is every gate, on a push to any branch. What changes is its place in the work. Each slice is pushed to the round's branch, the full gates run there while the next slice starts, and a red run is fixed first.
+- **Replaced:** decision 3's "commit and push only when the owner says" now holds for main; pushing a round's branch is part of the slice. Context's "`docs/HANDOFF.md` local-only" no longer holds: it is committed. `CLAUDE.md` and `.claude/` stay local-only, so the reasons against cloud sessions and routines stand.
