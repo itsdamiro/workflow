@@ -10,7 +10,8 @@ Blocked:   git checkout -- <file> / git checkout .   (discards uncommitted work)
            git add <dir> for each dir listed in <repo>/.claude/git-safety.deny-add (one path per line)
            git commit with a Co-authored-by / Signed-off-by / "Generated with" trailer, or -s/--signoff
            git push --force / -f                      (--force-with-lease is allowed)
-Asks:      git push                                   (publishing is the owner's go-ahead, not the assistant's)
+Asks:      git push                                   (publishing is the owner's go-ahead, not the assistant's), except a
+           plain push to a round's branch: git [-C <path>] push [-u] origin round/<name>   (ADR 029: it is part of each slice)
 Reads through: leading VAR=value words and env/command/sudo/exec/time/nohup/nice, bash|sh|zsh -c '...' and eval "...",
            a leading ( or {, combined short flags (-sm, -fu), and the file given to `git commit -F` / `--file`.
 Not read:  a command built at run time ($(...), a script file), a wrapper that takes an option with a value (`sudo -u x`).
@@ -29,6 +30,7 @@ SEPARATORS = re.compile(r"&&|\|\||;|\n|\|")
 ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 WRAPPERS = {"env", "command", "sudo", "exec", "time", "nohup", "nice"}
 OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix"}
+ROUND_BRANCH = re.compile(r"round/[\w.-]+")
 INNER_SHELL = re.compile(
     r"""\b(?:(?:bash|sh|zsh|dash|ksh)\b(?:\s+-[A-Za-z-]+)*?\s+-[A-Za-z]*c[A-Za-z]*|eval)\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")"""
 )
@@ -68,7 +70,8 @@ def segments(command: str) -> list[str]:
 
 
 def git_calls(command: str):
-    """Each `git <sub> <args...>` found at the start of a shell segment (or inside `sh -c '...'`), as `(sub, args)`."""
+    """Each `git <sub> <args...>` found at the start of a shell segment (or inside `sh -c '...'`), as `(before, sub, args)`: `before` is every
+    word up to the subcommand, `["FOO=1", "git", "-C", "repo"]`."""
     for inner in INNER_SHELL.finditer(command):
         yield from git_calls(inner.group(1) or inner.group(2))
     for segment in segments(command):
@@ -79,7 +82,7 @@ def git_calls(command: str):
             tokens = shlex.split(segment)
         except ValueError:
             tokens = segment.split()
-        tokens = unwrap(tokens)
+        words, tokens = tokens, unwrap(tokens)
         if not tokens or tokens[0] != "git":
             continue
         if tokens[-1] and segment.count(")") > segment.count("("):  # the end of a group opened in an earlier segment: `(cd x && git add .)`
@@ -88,7 +91,7 @@ def git_calls(command: str):
         while i < len(rest) and rest[i].startswith("-"):  # git -C path, git -c k=v, --git-dir path, --no-pager
             i += 2 if rest[i] in OPTIONS_WITH_VALUE else 1
         if i < len(rest):
-            yield rest[i], rest[i + 1:]
+            yield words[:len(words) - len(rest) + i], rest[i], rest[i + 1:]
 
 
 def denied_dirs(cwd: str) -> list[str]:
@@ -140,11 +143,20 @@ def has_trailer(path: str, cwd: str) -> bool:
         return False
 
 
+def plain_round_push(before: list[str], args: list[str]) -> bool:
+    """Whether a push names `origin` and only `round/...` branches (ADR 029), with nothing in front that changes what `origin` is
+    (`GIT_DIR=x git`, `git -c remote.origin.url=x`)."""
+    if before != ["git"] and not (before[:2] == ["git", "-C"] and len(before) == 3):
+        return False
+    words = [a for a in args if a != "-u"]
+    return len(words) > 1 and words[0] == "origin" and all(ROUND_BRANCH.fullmatch(w) for w in words[1:])
+
+
 def verdict(command: str, cwd: str = ".") -> tuple[str, str]:
     """`("allow" | "block" | "ask", message)`."""
     calls = list(git_calls(command))
     ask = ""
-    for sub, args in calls:
+    for before, sub, args in calls:
         flags = flags_of(args)
         if sub == "checkout" and ("--" in args or "." in args):
             return "block", "`git checkout -- <file>` discards uncommitted work and has wiped some before. To undo a change, copy the saved backup back (for a mutation check, scripts/mutate.py does this). If the owner really wants it, they will run it."
@@ -171,7 +183,8 @@ def verdict(command: str, cwd: str = ".") -> tuple[str, str]:
         if sub == "push":
             if flags & {"-f", "--force"} or any(a.startswith("+") for a in args):  # `git push origin +main` forces too
                 return "block", "No force-push. Use --force-with-lease only when the owner has asked for a history rewrite."
-            ask = "Publishing commits is the owner's go-ahead: confirm the push."
+            if not plain_round_push(before, args):
+                ask = "Publishing commits is the owner's go-ahead: confirm the push. (Only a plain `git push origin round/<name>` goes through without asking.)"
     return ("ask", ask) if ask else ("allow", "")
 
 
