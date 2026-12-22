@@ -22,6 +22,8 @@ BLOCK = [
     "git commit -s -m x", "git commit --signoff -m x", 'git commit -m "x\n\nCo-Authored-By: A <a@b.c>"',
     'git commit -m "$(cat <<\'EOF\'\nfix\n\nCo-authored-by: X\nEOF\n)"', "git status && git add .", "git push --force", "git push -f origin main",
     "git push -f origin round/a", "git push origin +round/a",
+    "sleep 1 & git reset --hard", "sleep 1 &git add .", "make |& git add .", "echo it's & git add .", "false || git add .", "git status\ngit add .",
+    "git reset 2>&1 --hard", "cd x && git reset 2>&1 --hard", "git reset &>log --hard", "git reset HEAD~$((3&1)) --hard", "echo it's; git commit -m 'R&D' -s",  # an & inside a command hides nothing after it
 ]
 ALLOW = [
     "git status", "git diff", "git log --oneline -5", "git checkout main", "git checkout -b feature", "git switch main", "git restore --staged a.py",
@@ -32,12 +34,14 @@ ALLOW = [
     'git commit -m "fix; git add . is banned"', 'git commit -m "a && git reset --hard is blocked"', "git add src/*.py", "git add .gitignore", "git add ./src/a.py",
     "(cd sub && git status)", "git restore --worktree-not a.py --staged", "git --git-dir x status",
     "git push origin round/a", "git push -u origin round/quiet-push", "git push origin round/a.b_c", "git push origin round/a round/b", "git -C repo push origin round/a",
+    "sleep 1 & git status", 'git commit -m "a & git add . is blocked"', "echo a \\& git add .",
 ]
 ASK = ["git push -u origin main", "FOO=1 git push", "bash -c 'git push'", "git push --force-with-lease", "git push", "git push origin main", "git commit -m x && git push",
     "git push origin", "git push -u origin", "git push origin round/a main", "git push origin main round/a", "git push origin round/a:main", "git push origin :round/a",
     "git push --delete origin round/a", "git push --force-with-lease origin round/a", "git push upstream round/a", "git push origin round/", "git push origin feature/round/a",
     "git push origin round/$NAME", "git push origin round/a & git push origin main", "git push origin round/a && git push", "git push origin main; git push origin round/a",
     "git -c remote.origin.pushurl=https://example.com/x.git push origin round/a", "git -C repo -c remote.origin.url=x push origin round/a", "GIT_DIR=x git push origin round/a",
+    "sleep 1 & git push origin main",
 ]
 
 
