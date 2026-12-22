@@ -15,7 +15,7 @@
 
 ### The git-safety hook is a guard against accidents, not a lock
 - **Symptom:** a command the policy forbids runs without the hook stopping it.
-- **Cause:** the hook reads the command's text, not what it will do. It reads through leading `VAR=1`, `env`, `sudo` and similar wrappers, `bash -c '...'` and `eval "..."` strings, a leading `(` or `{`, combined short flags (`-sm`, `-fu`) and the file given to `git commit -F`. It still misses a command built at run time (`$(...)`, a script file), a wrapper with an option that takes a value (`sudo -u x git ...`), `git -C <other> commit -F <relative file>`, and `--no-verify`. Input that is not valid JSON lets the command run, on purpose: a guard that can wedge every command is worse than a gap.
+- **Cause:** the hook reads the command's text, not what it will do. It reads every command in a chain (`&&`, `||`, `;`, `|`, a lone `&` and newlines) and through leading `VAR=1`, `env`, `sudo` and similar wrappers, `bash -c '...'` and `eval "..."` strings, a leading `(` or `{`, combined short flags (`-sm`, `-fu`) and the file given to `git commit -F`. It still misses a command built at run time (`$(...)`, a script file), a wrapper with an option that takes a value (`sudo -u x git ...`), `git -C <other> commit -F <relative file>`, and `--no-verify`. Input that is not valid JSON lets the command run, on purpose: a guard that can wedge every command is worse than a gap.
 - **Do this:** the backstop for the no-trailer rule is git itself: `template/git-hooks/commit-msg` (installed by `adopt.sh`) sees the final message however it was given. `git commit --no-verify` skips any git hook. Before a push, `git log --format=%B` shows what is about to go out.
 
 ### `gates` used to skip a last line with no trailing newline

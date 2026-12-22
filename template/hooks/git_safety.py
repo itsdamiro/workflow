@@ -12,7 +12,8 @@ Blocked:   git checkout -- <file> / git checkout .   (discards uncommitted work)
            git push --force / -f                      (--force-with-lease is allowed)
 Asks:      git push                                   (publishing is the owner's go-ahead, not the assistant's), except a
            plain push to a round's branch: git [-C <path>] push [-u] origin round/<name>   (ADR 029: it is part of each slice)
-Reads through: leading VAR=value words and env/command/sudo/exec/time/nohup/nice, bash|sh|zsh -c '...' and eval "...",
+Reads through: a chain of commands (&&, ||, ;, |, & and newlines), leading VAR=value words and env/command/sudo/exec/time/nohup/nice,
+           bash|sh|zsh -c '...' and eval "...",
            a leading ( or {, combined short flags (-sm, -fu), and the file given to `git commit -F` / `--file`.
 Not read:  a command built at run time ($(...), a script file), a wrapper that takes an option with a value (`sudo -u x`).
 Malformed input lets the command run: a guard that can wedge every command would be worse than a gap.
@@ -26,7 +27,6 @@ import sys
 
 TRAILER = re.compile(r"co-authored-by|signed-off-by|generated with|noreply@anthropic\.com", re.I)
 TRAILER_IN_FILE = re.compile(r"^(co-authored-by|signed-off-by):|generated with|noreply@anthropic\.com", re.I | re.M)
-SEPARATORS = re.compile(r"&&|\|\||;|\n|\|")
 ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 WRAPPERS = {"env", "command", "sudo", "exec", "time", "nohup", "nice"}
 OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix"}
@@ -44,8 +44,8 @@ def unwrap(tokens: list[str]) -> list[str]:
     return tokens[i:]
 
 
-def segments(command: str) -> list[str]:
-    """The command cut at `&&`, `||`, `;`, `|` and newlines that are outside quotes, so a quoted message that mentions `; git add .`
+def segments(command: str, separators: str) -> list[str]:
+    """The command cut at each of these characters that is outside quotes, so a quoted message that mentions `; git add .`
     is not read as a command. If a quote is never closed (a heredoc body with an apostrophe), the cut ignores quotes: it reads more, not less."""
     parts, cur, quote, i = [], "", "", 0
     while i < len(command):
@@ -57,16 +57,13 @@ def segments(command: str) -> list[str]:
             quote = "" if c == quote else quote
         elif c in "\"'":
             quote, cur = c, cur + c
-        elif command.startswith(("&&", "||"), i):
-            parts.append(cur)
-            cur, i = "", i + 1
-        elif c in ";\n|":
+        elif c in separators:
             parts.append(cur)
             cur = ""
         else:
             cur += c
         i += 1
-    return SEPARATORS.split(command) if quote else parts + [cur]
+    return re.split(f"[{separators}]", command) if quote else parts + [cur]
 
 
 def git_calls(command: str):
@@ -74,7 +71,8 @@ def git_calls(command: str):
     word up to the subcommand, `["FOO=1", "git", "-C", "repo"]`."""
     for inner in INNER_SHELL.finditer(command):
         yield from git_calls(inner.group(1) or inner.group(2))
-    for segment in segments(command):
+    # Read twice, without and with a cut at a lone `&`: it may end a command (`sleep 1 & git add .`) or sit inside one (`git reset 2>&1 --hard`), where a cut hides the flag.
+    for segment in dict.fromkeys(segments(command.replace("&&", ";"), ";\n|") + segments(command, ";\n|&")):
         segment = segment.strip()
         if segment[:1] in ("(", "{", "!"):  # a group: `(git add .)`, `{ git add .; }`
             segment = segment.lstrip("({! ").rstrip("}) ")
