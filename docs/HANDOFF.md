@@ -10,23 +10,20 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 06:52; doing: nothing, slice closed: REVIEW-1 is done, and three proposals wait for the owner; next: step 1 below.
+- **Last active:** 2026-12-23 06:55; doing: nothing, slice closed: the owner said yes to LIVE-1, MODTEST-1 and MEASURE-1; next: step 1 below, LIVE-1 first.
 - **Active branch:** `round/live-copy` until it is merged, then none.
-- **Working on:** the round of four criteria the owner asked for on 2026-12-23: LIVE-1, REVIEW-1, MODTEST-1, MEASURE-1. No setting on the machine has changed, and nothing of the three proposals is built.
+- **Working on:** the round of four criteria the owner asked for on 2026-12-23: LIVE-1, REVIEW-1 (done), MODTEST-1, MEASURE-1. No setting on the machine has changed, and nothing of the three accepted records is built.
 - **Full gates:** last run in full before this round (2026-12-23, 30 to 50 s with the three slow gates run side by side). This slice ran the fast tier only. The live hook and the live mod still load from this checkout, so this branch's hook is the one in use.
 
 ## Next, in order
 
-1. Get the owner's answers under "Waiting on the owner", then build each yes as its own slice, in the order LIVE-1, MODTEST-1, MEASURE-1. The steps and the Check of each are in ADR 030, 031 and 032. Mark a record accepted, with the date, once the owner says so.
+1. Build the three accepted records, each as its own slice, in this order: LIVE-1 (ADR 030), MODTEST-1 (ADR 031), MEASURE-1 (ADR 032). The steps and the Check are in each record. The yes covers the settings change of LIVE-1: show the `--dry-run` output and the new setting value, keep the backup, and carry on.
 2. When the owner asks for it, `/handoff full`, then the walk. Its two reviews still have to read this round's own changes to `template/hooks/git_safety.py`: no independent reader has seen them. Do not merge before the walk.
 3. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Waiting on the owner
 
-- LIVE-1 (ADR 030): a yes to create the second checkout, move the links to it and change the mod setting. Recommendation: yes.
-- MODTEST-1 (ADR 031): a yes to install the `claude` program in CI, a new dependency there. Recommendation: yes; if it does not run on the CI machine, fall back to a step of the full close.
-- MEASURE-1 (ADR 032): accept the two new columns, or not. Recommendation: yes.
-- A one-line pointer to ADR 029 at the top of ADR 005 and ADR 022, which still say that every push asks. They are accepted records. Recommendation: yes.
+None.
 
 ## Decisions made
 
