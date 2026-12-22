@@ -32,3 +32,5 @@ Keep the old file until the new handoff passes its check. Order: hooks and gates
 2. Mark the fast gates in `scripts/gates.conf` and add a smoke set. Until a gate is marked, `scripts/gates --fast` exits 2 and says so.
 3. Move the vault's path from `docs/HANDOFF.md` to the contents page, take out private names and home paths, then remove `docs/HANDOFF.md` from the project's `.gitignore` and commit it.
 4. Add "Branching" from `template/CONTRIBUTING.snippet.md` to the project's `CONTRIBUTING.md`, and start the next work on `round/<n>`.
+
+**From version 22 to 23:** merge `docs/CLOSING_A_SLICE.md`, whose step 9 now names the push command the git-safety hook lets through (ADR 029). In `scripts/gates.conf`, if a full gate runs the tests of a fast one again, leave those out of it: `--ignore=<folder>` for pytest, `--grep-invert @smoke` for Playwright.

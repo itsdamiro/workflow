@@ -29,3 +29,4 @@ Lightweight records for anything durable. Format: `TEMPLATE.md`. Standard: `docs
 | [023](023-light-slices-and-a-full-close-at-the-walk.md) | A slice inside a round closes light, and the full close runs once, at the owner's walk | Accepted |
 | [027](027-the-context-size-mod-lives-here.md) | The context-size mod lives in this repository, and at the hard limit it tells the assistant too | Accepted |
 | [028](028-clear-and-continue-is-one-press.md) | One press clears the session and continues from the handoff, offered only when nothing would be lost | Accepted |
+| [029](029-a-plain-push-to-a-round-branch-is-not-asked-about.md) | A plain push to a round's branch is not asked about | Accepted |

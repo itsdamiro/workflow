@@ -12,7 +12,7 @@ There are two closes. Plain `/handoff` is the light close on a round's branch. `
 
 To find the repository, resolve the symlink this skill folder is reached through (it points into `template/skills/handoff` of the workflow repository); the repository root is two levels up from there. The close script (`scripts/close_slice.py`, which runs the sync, the stats line and the lint) is in its `scripts/`, and the project to hand off is the current working directory.
 
-Only the full steps need the vault path: take it from the user's message, else from the `Vault for /handoff` line of the project's `CLAUDE.md`, else from the top of its `docs/HANDOFF.md` (projects on a template before version 22), else ask. Do not guess one.
+Only the full steps need the vault path; the top of `docs/sop/handoff-full.md` says where it comes from.
 
 If the procedure cannot be found, say so and stop; do not improvise a different one.
 
