@@ -16,8 +16,8 @@ grep -q 'CLAUDE.md' "$proj/.gitignore"; ok $? "the no-trace block is in .gitigno
 [ -x "$proj/scripts/md_wrap_check.py" ]; ok $? "the markdown wrap checker is installed and executable"
 grep -q md_wrap_check "$proj/scripts/gates.conf"; ok $? "the wrap checker is a gate in the project's list"
 [ -x "$proj/scripts/adr_check.py" ]; ok $? "the decision-record shape check is installed and executable"
-grep -q '^adr-check .*adr_check.py' "$proj/scripts/gates.conf"; ok $? "the shape check is a gate in the project's list"
-for f in docs/VAULT_CONVENTIONS.md docs/decisions/TEMPLATE.md docs/sop/write-an-adr.md docs/sop/rename-a-concept.md docs/sop/check-a-handoff.md; do
+grep -q '^adr-check fast .*adr_check.py' "$proj/scripts/gates.conf"; ok $? "the shape check is a gate in the project's list"
+for f in docs/DEVELOPMENT_PROCESS.md docs/VAULT_CONVENTIONS.md docs/decisions/TEMPLATE.md docs/sop/write-an-adr.md docs/sop/rename-a-concept.md docs/sop/check-a-handoff.md; do
   [ -s "$proj/$f" ]; ok $? "$f is installed"
 done
 grep -q VAULT_CONVENTIONS "$proj/CLAUDE.md"; ok $? "the contents page points at the conventions"
@@ -37,6 +37,22 @@ sed -i.bak '/^adr-check/d' "$proj/scripts/gates.conf" && rm -f "$proj/scripts/ga
 "$here/adopt.sh" "$proj" 2>&1 | grep -q 'note     scripts/gates.conf has no adr-check gate'; ok $? "a gate list without the shape check gets a hint"
 "$here/adopt.sh" "$proj" --check 2>&1 | grep -q 'has no adr-check gate'; ok $? "--check gives the hint too"
 grep -q adr-check "$proj/scripts/gates.conf"; [ $? != 0 ]; ok $? "the gate list is not edited"
+
+echo "$out" | grep -qE 'marks no gate fast|HANDOFF.md is not tracked'; [ $? != 0 ]; ok $? "no tier or handoff hint on a fresh project"
+printf 'docs/HANDOFF.md\n' >> "$proj/.gitignore"
+printf '# lint fast | . | a comment is not a gate\nlint | . | echo fast | true\nadr-check | . | true\n' > "$proj/scripts/gates.conf"
+echo 21 > "$proj/docs/.template-version"; rm "$proj/docs/DEVELOPMENT_PROCESS.md"; cp "$proj/.gitignore" "$tmp/ignore"
+out="$("$here/adopt.sh" "$proj" --check 2>&1)"
+echo "$out" | grep -q 'project is on: 21'; ok $? "--check says which version the project is on"
+echo "$out" | grep -q 'missing  docs/DEVELOPMENT_PROCESS.md'; ok $? "--check reports the process document a version 21 project lacks"
+echo "$out" | grep -q 'marks no gate fast'; ok $? "--check says when no gate is fast"
+echo "$out" | grep -q 'docs/HANDOFF.md is not tracked'; ok $? "--check says when the handoff is still ignored"
+sed -i.bak '/HANDOFF.md/d' "$proj/.gitignore" && rm -f "$proj/.gitignore.bak"
+"$here/adopt.sh" "$proj" --check 2>&1 | grep -q 'docs/HANDOFF.md is not tracked'; ok $? "--check says when an older project's handoff is untracked, not ignored"
+git -C "$proj" add docs/HANDOFF.md; "$here/adopt.sh" "$proj" --check 2>&1 | grep -q 'docs/HANDOFF.md is not tracked'; [ $? != 0 ]; ok $? "no handoff note once git tracks it"
+cp "$tmp/ignore" "$proj/.gitignore"
+echo "$out" | grep -q 'has no adr-check gate'; [ $? != 0 ]; ok $? "an adr-check gate with no tier is still seen"
+cmp -s "$proj/.gitignore" "$tmp/ignore" && [ "$(cat "$proj/docs/.template-version")" = 21 ]; ok $? "--check edits neither .gitignore nor the version"
 
 rm "$proj/.git/hooks/commit-msg"
 "$here/adopt.sh" "$proj" --check 2>&1 | grep -q 'missing  git hook commit-msg'; ok $? "--check reports a missing hook"

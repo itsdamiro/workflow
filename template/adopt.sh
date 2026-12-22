@@ -20,6 +20,7 @@ pairs=(
   "docs/CODE_QUALITY_STANDARDS.md|docs/CODE_QUALITY_STANDARDS.md"
   "docs/reference/CODE_REVIEW_STANDARDS.md|docs/reference/CODE_REVIEW_STANDARDS.md"
   "docs/CLOSING_A_SLICE.md|docs/CLOSING_A_SLICE.md"
+  "docs/DEVELOPMENT_PROCESS.md|docs/DEVELOPMENT_PROCESS.md"
   "docs/HANDOFF.template.md|docs/HANDOFF.md"
   "docs/reference/GOTCHAS.template.md|docs/reference/GOTCHAS.md"
   "docs/VAULT_CONVENTIONS.md|docs/VAULT_CONVENTIONS.md"
@@ -65,9 +66,15 @@ if [ -n "$hooksdir" ]; then
   fi
 fi
 
-# a gates.conf that already exists is never edited, so say if it lacks the decision-record shape check
-if [ -e "$proj/scripts/gates.conf" ] && ! grep -qs '^[[:space:]]*adr-check[[:space:]]*|' "$proj/scripts/gates.conf"; then
+# a gates.conf or .gitignore that already exists is never edited, so say what the project still has to change by hand
+if [ -e "$proj/scripts/gates.conf" ] && ! grep -qs '^[[:space:]]*adr-check[[:space:]|]' "$proj/scripts/gates.conf"; then
   echo "  note     scripts/gates.conf has no adr-check gate: add  adr-check | . | python3 scripts/adr_check.py --from NNN"
+fi
+if [ -e "$proj/scripts/gates.conf" ] && ! grep -qsE '^[[:space:]]*[^#|[:space:]]+[[:space:]]+fast[[:space:]]*\|' "$proj/scripts/gates.conf"; then
+  echo "  note     scripts/gates.conf marks no gate fast, so scripts/gates --fast has nothing to run: write  lint fast | . | ...  (docs/CLOSING_A_SLICE.md, \"The two tiers\")"
+fi
+if git -C "$proj" check-ignore -q docs/HANDOFF.md 2>/dev/null || { [ "$installed" != "$version" ] && [ "$installed" != none ] && ! git -C "$proj" ls-files --error-unmatch docs/HANDOFF.md >/dev/null 2>&1; }; then
+  echo "  note     docs/HANDOFF.md is not tracked by git, and is a committed file since template v22: take private names and home paths out of it, remove any ignore line, then commit it"
 fi
 
 [ "$check" = 1 ] && exit 0
