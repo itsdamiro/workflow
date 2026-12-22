@@ -1,12 +1,12 @@
 ---
 type: decision
-status: proposed
+status: accepted
 date: 2026-12-23
 projects: [workflow]
 concepts: [Session length]
 amends: [001]
 supersedes: []
-tags: [type/decision, status/proposed, project/workflow, topic/cost, topic/observability]
+tags: [type/decision, status/accepted, project/workflow, topic/cost, topic/observability]
 ---
 
 # 027 — The context-size mod lives in this repository, and at the hard limit it tells the assistant too
@@ -55,3 +55,5 @@ The criteria:
 - **A copy step in `template/install.sh`.** It keeps two copies that can drift. Right if the mod is ever installed on a machine without this checkout.
 - **Tell the assistant at yellow too.** Yellow means the slice can still finish, and the owner sees it. Right if sessions keep running from yellow into red.
 - **Block the prompt at red.** It would stop a session in the middle of an edit. Right only if the line is measured and found ignored.
+
+**Accepted by the owner** on 2026-12-23, in chat, after the round was merged. The "Clear and continue" button stays a proposal.
