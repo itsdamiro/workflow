@@ -10,18 +10,20 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 05:40; doing: nothing, slice closed: both slices of `round/hook-ampersand` are committed and pushed; next: step 1 below.
-- **Active branch:** `round/hook-ampersand`. Main holds everything before it, `round/quiet-push` included.
-- **Working on:** nothing. The round holds two slices. The git-safety hook reads a command that follows a lone `&`. ADR 005 and ADR 021 each have one line at the top that points to ADR 022 and 023. The template stays on version 23: projects use the hook through a link and copy neither change.
+- **Last active:** 2026-12-23 05:39; doing: nothing, slice closed: the owner approved the merge of `round/hook-ampersand` on 2026-12-23; next: step 1 below.
+- **Active branch:** none once `round/hook-ampersand` is merged; the next work starts a new `round/<name>` from main.
+- **Working on:** nothing. The last round, `round/hook-ampersand`, holds two slices. The git-safety hook reads a command that follows a lone `&`. ADR 005 and ADR 021 each have one line at the top that points to ADR 022 and 023. The template stays on version 23: projects use the hook through a link and copy neither change.
 - **Full gates:** all 17 pass (2026-12-23): about 65 s in one run, 38 s with `vault-sync-test`, `stats-line-test` and `close-slice-test` each started beside `scripts/gates --fast`. The live hook and the live mod load from this checkout, so whatever branch it is on is the one in use.
 
 ## Next, in order
 
-1. The owner walks the round ("Your walk") and says whether to merge it. The merge is a merge commit; push main and delete the branch after it.
-2. The full close (`/handoff full`: the vault sync, the stats row, the pattern scan) has not run for `round/quiet-push` or for this round. The owner starts it; `docs/sop/handoff-full.md` says how it goes before and after a merge.
+1. If `git branch -a --no-merged origin/main --list '*round/*'` still lists `round/hook-ampersand`, finish its merge: a merge commit, push main, delete the branch. The owner said yes on 2026-12-23.
+2. The full close (`/handoff full`: the vault sync, the stats row, the pattern scan) has not run for `round/quiet-push` or `round/hook-ampersand`. The owner starts it; `docs/sop/handoff-full.md` says how it goes before and after a merge.
 3. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Your walk
+
+Merged before the walk, on the owner's word; these can still be tried.
 
 - AMP-1: ask the assistant to run `true & git push --dry-run origin main`, which sends nothing. Expect a question that says to confirm the push; answer no. Before this round it ran without one.
 - AMP-2: ask it to run `true & git -C /nonexistent reset --hard`, which can change nothing. Expect it to be blocked with "discards uncommitted work".
@@ -30,7 +32,7 @@ Terms:
 
 ## Waiting on the owner
 
-- Whether `round/hook-ampersand` is merged to main. Recommendation: yes, after the walk.
+- Nothing.
 
 ## Decisions made
 
