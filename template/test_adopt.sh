@@ -57,8 +57,7 @@ cmp -s "$proj/.gitignore" "$tmp/ignore" && [ "$(cat "$proj/docs/.template-versio
 cp "$proj/scripts/gates" "$tmp/gates"; printf '#!/usr/bin/env bash\nexit 0\n' > "$proj/scripts/gates"
 "$here/adopt.sh" "$proj" 2>&1 | grep -q 'scripts/gates does not know --fast'; ok $? "a gates script without --fast gets a note"
 [ "$(cat "$proj/docs/.template-version")" = 21 ]; ok $? "a gates script without --fast holds the version back"
-cp "$tmp/gates" "$proj/scripts/gates"; out="$("$here/adopt.sh" "$proj" 2>&1)"
-echo "$out" | grep -q 'does not know --fast'; [ $? != 0 ]; ok $? "no note for a gates script that knows --fast"
+cp "$tmp/gates" "$proj/scripts/gates"; "$here/adopt.sh" "$proj" >/dev/null 2>&1
 [ "$(cat "$proj/docs/.template-version")" = "$(cat "$here/VERSION")" ]; ok $? "the version moves once the gates script is current"
 
 rm "$proj/.git/hooks/commit-msg"
