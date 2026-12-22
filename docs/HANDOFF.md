@@ -10,17 +10,16 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 04:46; doing: nothing, the button (ADR 028) is built and tested, not yet reviewed or pressed in the app; next: step 1 below.
+- **Last active:** 2026-12-23 04:53; doing: nothing, slice closed: the button (ADR 028) is reviewed and fixed, not yet pressed in the app; next: step 1 below, the owner's walk.
 - **Active branch:** `round/clear-button` until it is merged, then none.
-- **Working on:** the **Clear and continue** button of the `ctx` mod, `adapters/claude/ctx` (ADR 028), and two fixes from the review of template version 22: `template/adopt.sh` and `docs/sop/handoff-full.md`. Done when the owner has pressed the button in the desktop app (BTN-1), the review is done, and the round is merged.
-- **Full gates:** 45 to 70 s in one run, about 30 s with the three slow ones side by side; `close-slice-test` and `vault-sync-test` are the slowest (2026-12-23). CI is green on the branch's first push. The live mod loads from this checkout, so keep it on this branch while the button is tried. A session opened before the button was built may not show it.
+- **Working on:** the **Clear and continue** button of the `ctx` mod, `adapters/claude/ctx` (ADR 028), and two fixes from the review of template version 22: `template/adopt.sh` and `docs/sop/handoff-full.md`. Both reviews are done. Done when the owner has pressed the button in the desktop app (BTN-1) and the round is merged.
+- **Full gates:** 45 to 70 s in one run, about 30 s with the three slow ones side by side; `close-slice-test` and `vault-sync-test` are the slowest (2026-12-23). The live mod loads from this checkout, so keep it on this branch while the button is tried. Try it in a new session: one opened before the review's fixes may run the older button.
 
 ## Next, in order
 
-1. Run both reviews of `docs/CLOSING_A_SLICE.md`, step 5, on `git diff origin/main...HEAD`: no fresh reviewer has read the button's code. Done when each finding is fixed or declined, `scripts/gates` and the mod's tests pass, the light close is pushed and CI is green. The button should then appear in that session.
-2. The owner does "Your walk" and merges, or says what to change.
-3. After that merge, the owner types `/handoff full` on a new branch (`docs/sop/handoff-full.md`, "If the round is already merged"), which brings the card of ADR 028 into the vault. The cards up to ADR 027 are there.
-4. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
+1. The owner does "Your walk" and merges, or says what to change.
+2. After that merge, the owner types `/handoff full` on a new branch (`docs/sop/handoff-full.md`, "If the round is already merged"), which brings the card of ADR 028 into the vault. The cards up to ADR 027 are there.
+3. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
 
 ## Your walk
 
@@ -39,6 +38,8 @@ Terms:
 ## Decisions made
 
 - In ADR 028: the button needs a handoff committed during the session, where ADR 027 proposed any committed handoff; it shows at any size, where the alternative was only from the yellow limit.
+- In ADR 028, from the review: the button also waits for running subagents, and a press stops if a turn started while it was checking. `/clear` is queued by Claude Code, so a message sent in the last moment can still be cleared with it; the alternative was not to offer the button at all.
+- Declined from the over-engineering review: the second guard on `git log` (it protects a clear), the type alias (validation fails without it), and stating the round's diff once in `docs/sop/handoff-full.md` (the command is useful where it is used).
 - `adopt.sh` leaves a project's version number alone while its `scripts/gates` does not know `--fast`; the alternative was a note only. A full close after the merge reads the diff since the last full close and commits on a new branch; the alternative was to forbid it.
 
 ## How to pick this up cold
