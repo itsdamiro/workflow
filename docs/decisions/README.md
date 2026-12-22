@@ -28,4 +28,4 @@ Lightweight records for anything durable. Format: `TEMPLATE.md`. Standard: `docs
 | [022](022-tiered-gates-and-a-branch-per-round.md) | Gates have a fast tier for each slice, and each round of work has its own pushed branch | Accepted |
 | [023](023-light-slices-and-a-full-close-at-the-walk.md) | A slice inside a round closes light, and the full close runs once, at the owner's walk | Accepted |
 | [027](027-the-context-size-mod-lives-here.md) | The context-size mod lives in this repository, and at the hard limit it tells the assistant too | Accepted |
-| [028](028-clear-and-continue-is-one-press.md) | One press clears the session and continues from the handoff, offered only when nothing would be lost | Proposed |
+| [028](028-clear-and-continue-is-one-press.md) | One press clears the session and continues from the handoff, offered only when nothing would be lost | Accepted |

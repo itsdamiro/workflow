@@ -1,12 +1,12 @@
 ---
 type: decision
-status: proposed
+status: accepted
 date: 2026-12-23
 projects: [workflow]
 concepts: [Session length, Handoff]
 amends: [027]
 supersedes: []
-tags: [type/decision, status/proposed, project/workflow, topic/cost, topic/data-safety]
+tags: [type/decision, status/accepted, project/workflow, topic/cost, topic/data-safety]
 ---
 
 # 028 — One press clears the session and continues from the handoff, offered only when nothing would be lost
