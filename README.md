@@ -68,7 +68,7 @@ python3 scripts/stats_line.py <project-path> <vault-path> --context-tokens <N>  
 python3 adapters/claude/context-report/last_context.py   # Claude Code: prints N for the current session, or exits 1 with nothing
 ```
 
-Adds one row to `<vault>/Projects/<name>/<name> - Stats.md`: the day, the commit, the commits since the last row and their first and last subject. Earlier rows are never rewritten, and a second run on the same commit changes nothing. `/handoff full` runs both. See ADR 014 and ADR 015.
+Adds one row to `<vault>/Projects/<name>/<name> - Stats.md`: the day, the commit, the commits since the last row and their first and last subject, the context size, and for each round merged since then how long it took and how many commits followed the handoff for the walk. Earlier rows are never rewritten, and a second run on the same commit changes nothing. `/handoff full` runs both. See ADR 014, ADR 015 and ADR 032.
 
 ### Show the context size (Claude Code)
 
