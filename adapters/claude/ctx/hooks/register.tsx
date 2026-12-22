@@ -47,7 +47,7 @@ async function isHandedOff($: EngineInterface) {
     const [sha, seconds] = last.stdout.trim().split(' ')
     if (last.exitCode !== 0 || !sha) return false
     const { startedAt } = await $.session.usage()
-    if (Number(seconds) * 1000 <= startedAt) return false // also what hides the button after a /clear
+    if (Number(seconds) * 1000 <= startedAt) return false // also what keeps the button away after a /clear
     return (await git('diff', '--quiet', sha, 'HEAD')).exitCode === 0
   } catch {
     return false
