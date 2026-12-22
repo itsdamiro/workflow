@@ -43,7 +43,7 @@ An adapter may add convenience (a reminder, a button). It may not add behaviour 
 The central vault is `garden`, started empty on 2026-10-08. It is local with no remote; it is to be git-initialised for history (not yet done).
 
 ```
-Projects/<name>/   <name>.md (hub, yours), decisions/, <name> - Rejected ideas.md, <name> - Gotchas.md (when committed), <name> - Stats.md (one row per `/handoff`), Captured/ (the owner's words, proposed and written on their yes, ADR 017)
+Projects/<name>/   <name>.md (hub, yours), decisions/, <name> - Rejected ideas.md, <name> - Gotchas.md (when committed), <name> - Stats.md (one row per full close), Captured/ (the owner's words, proposed and written on their yes, ADR 017)
 Brands/<slug>/     <slug>.md (hub, yours), <slug> - <Title>.md notes, <slug> - Moodboard.md (one block per item, appended by the board app); `client:` in the frontmatter marks client work (ADR 018)
 Board/<slug>/      image files and thumbs/ only, gitignored, no notes; the folder name equals the brand's (ADR 018)
 Concepts/          one note per idea you name (the vocabulary)
@@ -94,7 +94,7 @@ A script, no model, idempotent. It reads the committed state of each project's d
 | each ADR | a decision card: title, status, summary, amendments, rejected alternatives, link back | parsed from the headings |
 | every "Alternatives rejected" | `<name> - Rejected ideas.md` | parsed |
 | `docs/reference/GOTCHAS.md`, if committed | `<name> - Gotchas.md` | copied as committed; a local-only file is skipped (ADR 009 amendment) |
-| `git log` and the adapter's context size (ADR 015), one row per `/handoff` | `<name> - Stats.md` | `scripts/stats_line.py`, not the sync: a row is added to an append-only note and no earlier row is rewritten (ADR 014) |
+| `git log` and the adapter's context size (ADR 015), one row per full close | `<name> - Stats.md` | `scripts/stats_line.py`, not the sync: a row is added to an append-only note and no earlier row is rewritten (ADR 014) |
 
 The first version (ADR 009) does the cards and the Rejected-ideas note only; the `GOTCHAS` mirror followed (ADR 009 amendment): it copies the file as committed, and a project where the file is local-only gets none. A code map followed (ADR 013) and was removed (ADR 016): the workflow reads a project's documents, never its source. Concept notes are the owner's: the cards that name a concept appear in its backlinks.
 
@@ -102,23 +102,23 @@ The script only overwrites notes marked `generated: true`. It never touches a no
 
 ## 7. `/handoff`
 
-One procedure, run when a slice's work is done (`docs/sop/handoff.md`); it commits the slice's named files and pushes, and commits and pushes the vault's generated notes (ADR 005 amendment, ADR 020). There are two closes (ADR 005, amendment of 2026-10-09): `/handoff`, the light close, and `/handoff full`, which adds the rows marked *full*; `/handoff check` means `full`.
+Two closes (ADR 023). **Light**, for a slice in the middle of a round (`docs/sop/handoff.md`): commit the slice's named files, rewrite `docs/HANDOFF.md` with its heartbeat line, push the round's branch, report in a line. **Full**, once, at the handoff for the owner's walk and started by the owner (`docs/sop/handoff-full.md`): the table below. `/handoff` is the light close and `/handoff full` (or `check`) the full one; on a project with no round branch, `/handoff` runs the full steps without those marked *check* or the walk list.
 
-| Step | When | Who |
-|---|---|---|
-| review the slice's diff for correctness (`/code-review`) and for over-engineering, together, before the commit | full | model reviews, owner decides |
-| run the gates (the fast tier inside a round, every gate for the owner's walk; ADR 022), then commit the slice's named files | always | script and model |
-| run the vault sync, the stats line and the lint, as one script (`scripts/close_slice.py`), which then commits the vault's changed `generated: true` notes by path (ADR 020) | always | script |
-| scan the slice's diff for a reusable pattern (cites file and lines; "none" is a valid result; drafts wait quietly) | always | model drafts, owner accepts when they choose |
-| propose captures, new notes and appended lines for the owner's side of the vault (ADR 017); written by `scripts/vault_write.py` only on the owner's yes | always | model proposes, owner approves, script writes |
-| draft and commit `docs/HANDOFF.md` | always | model drafts, owner accepts |
-| check the handoff with a fresh reader and the six questions | full | fresh session or another model |
-| push the branch, and the vault where ADR 020 allows, when the lint has no error | always | script and model |
-| report, short: what was pushed, what failed or was refused, the vault notes created and updated (by path; the close script lists them), what needs the owner | always | script and model |
+| Step of the full close | Who |
+|---|---|
+| *check:* review what no slice review has read, for correctness (`/code-review`) and for over-engineering, before the commit | model reviews, owner decides |
+| run every gate (ADR 022), then commit what is left by name | script and model |
+| run the vault sync, the stats line and the lint, as one script (`scripts/close_slice.py`), which then commits the vault's changed `generated: true` notes by path (ADR 020) | script |
+| scan the round's diff for a reusable pattern (cites file and lines; "none" is a valid result; drafts wait quietly) | model drafts, owner accepts when they choose |
+| propose captures, new notes and appended lines for the owner's side of the vault (ADR 017); written by `scripts/vault_write.py` only on the owner's yes | model proposes, owner approves, script writes |
+| draft and commit `docs/HANDOFF.md`, with "Your walk" | model drafts, owner accepts |
+| *check:* test the handoff with a fresh reader and the six questions | fresh session or another model |
+| push the branch, and the vault where ADR 020 allows, when the lint has no error | script and model |
+| report, short: what was pushed, what failed or was refused, the vault notes created and updated (by path; the close script lists them), what needs the owner | script and model |
 
 The stats line records the day, commit, commits since the last row, their first and last subject, and the context size at close, from the adapter (`adapters/claude/context-report/last_context.py` under Claude Code, ADR 015); `close_slice.py` runs it.
 
-Running `/handoff` is the owner's go-ahead to commit and push the slice and the vault's generated notes. Outside it, a slice is committed and pushed on its round's branch as part of the work, and nothing reaches main without the owner's word (ADR 022). The whole path from idea to merge is `docs/DEVELOPMENT_PROCESS.md`. Writing the ADR itself happens before the code and is not part of this.
+Running `/handoff full` is the owner's go-ahead to commit and push the work and the vault's generated notes. Outside it, a slice is committed and pushed on its round's branch as part of the work, and nothing reaches main without the owner's word (ADR 022). The whole path from idea to merge is `docs/DEVELOPMENT_PROCESS.md`. Writing the ADR itself happens before the code and is not part of this.
 
 ## 8. Session guard (removed)
 
