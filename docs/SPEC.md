@@ -102,7 +102,7 @@ The script only overwrites notes marked `generated: true`. It never touches a no
 
 ## 7. `/handoff`
 
-Two closes (ADR 023). **Light**, for a slice in the middle of a round (`docs/sop/handoff.md`): commit the slice's named files, rewrite `docs/HANDOFF.md` with its heartbeat line, push the round's branch, report in a line. **Full**, once, at the handoff for the owner's walk and started by the owner (`docs/sop/handoff-full.md`). `/handoff` is the light close and `/handoff full` (or `check`) the full one; on a project with no round branch, `/handoff` runs the full steps without those marked *check* or the walk list.
+Two closes (ADR 023). **Light**, for a slice in the middle of a round (`docs/sop/handoff.md`): commit the slice's named files, rewrite `docs/HANDOFF.md` with its heartbeat line, push the round's branch, report in a line. **Full**, once, at the handoff for the owner's walk and started by the owner (`docs/sop/handoff-full.md`). `/handoff` is the light close and `/handoff full` (or `check`) the full one.
 
 The steps are in that file only. Who does what is the design: scripts run the gates, the vault sync, the stats line and the lint, and commit the vault's generated notes (ADR 020); a model reviews the diff, scans it for patterns, proposes notes for the owner's side of the vault (ADR 017) and drafts the handoff; a fresh reader tests the handoff; the owner accepts, and nothing is written on their side of the vault without their yes.
 

@@ -7,10 +7,10 @@
 # uses project references) is worse than none.
 lint fast      | .  | ruff check .
 test fast      | .  | pytest -q tests/unit
-test-rest      | .  | pytest -q --ignore=tests/unit       # no tier, so full: every test the line above does not run, so a full run does nothing twice
+test-rest      | .  | pytest -q --ignore=tests/unit       # no tier, so full: every test the line above does not run, so a full run does nothing twice; leave the line out until there is one, because pytest fails when it finds no test
 typecheck fast | ui | npm run typecheck
 frontend fast  | ui | npm run test -- --run
 smoke fast     | ui | npx playwright test --grep @smoke   # the few end-to-end tests this project names: tag them, or list their files here
-browser        | ui | npx playwright test --grep-invert @smoke   # full: every end-to-end test but the smoke set
+browser        | ui | npx playwright test --grep-invert @smoke   # full: every end-to-end test but the smoke set; leave the line out until there is one, because playwright fails when it finds no test
 md-wrap fast   | .  | python3 scripts/md_wrap_check.py
 adr-check fast | .  | python3 scripts/adr_check.py   # add `--from NNN` to start at a record number while older ones are backfilled
