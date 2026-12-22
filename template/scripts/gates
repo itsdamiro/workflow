@@ -1,23 +1,33 @@
 #!/usr/bin/env bash
 # Run every gate of the project and say which failed, with the failing output. Reads scripts/gates.conf:
-#   name | directory (relative to the repo root) | command
-# Usage: scripts/gates            all gates
-#        scripts/gates lint test  only these
+#   name [tier] | directory (relative to the repo root) | command
+# The tier is `fast` or `full`; a gate with none is full. CLOSING_A_SLICE.md says which gates are fast and when each tier runs.
+# Usage: scripts/gates            all gates, both tiers: the only run that shows the project is sound
+#        scripts/gates --fast     only the fast gates, for a slice inside a round
+#        scripts/gates lint test  only these (with --fast, only those of them that are fast)
 # Each gate's whole output goes to a temp file and only a failing gate's last lines are shown, so a pass is one line
-# and a failure is specific. Exit 1 if any gate failed.
+# and a failure is specific. Exit 1 if any gate failed; exit 2 if a tier is misspelled, a name is not in the list or
+# no gate matched, since a run that did not check what was asked is not a pass.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 conf="$root/scripts/gates.conf"
 [ -f "$conf" ] || { echo "no $conf: copy scripts/gates.conf.template and fill it in" >&2; exit 2; }
-only=" $* "
-failed=0
+fast=0; only=" "
+for arg in "$@"; do case "$arg" in --fast) fast=1 ;; *) only="$only$arg " ;; esac; done
+failed=0; ran=0; known=" "
 trim() { sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
 while IFS='|' read -r name dir cmd || [ -n "$name" ]; do  # `|| [ -n ... ]`: a last line with no newline still runs
   name="$(printf '%s' "$name" | trim)"; dir="$(printf '%s' "$dir" | trim)"; cmd="$(printf '%s' "$cmd" | trim)"
   [ -z "$name" ] || [[ "$name" == \#* ]] && continue
-  [ "$#" -gt 0 ] && [[ "$only" != *" $name "* ]] && continue
+  tier=full
+  case "$name" in *[[:space:]]*) tier="$(printf '%s' "${name#*[[:space:]]}" | trim)"; name="${name%%[[:space:]]*}" ;; esac
+  case "$tier" in fast|full) ;; *) echo "$conf: gate '$name' has tier '$tier': use fast or full" >&2; exit 2 ;; esac
+  known="$known$name "
+  [ "$only" != " " ] && [[ "$only" != *" $name "* ]] && continue
+  [ "$fast" = 1 ] && [ "$tier" != fast ] && continue
+  ran=1
   out="$(mktemp)"; start=$(date +%s)
-  if (cd "$root/$dir" && eval "$cmd") >"$out" 2>&1; then
+  if (cd "$root/$dir" && eval "$cmd") >"$out" 2>&1 </dev/null; then  # its own stdin: a gate that reads would swallow the rest of the list
     printf 'PASS  %-12s %ss\n' "$name" "$(( $(date +%s) - start ))"
   else
     failed=1
@@ -26,4 +36,6 @@ while IFS='|' read -r name dir cmd || [ -n "$name" ]; do  # `|| [ -n ... ]`: a l
   fi
   rm -f "$out"
 done < "$conf"
+for arg in $only; do [[ "$known" == *" $arg "* ]] || { echo "no gate named $arg in $conf" >&2; exit 2; }; done
+[ "$ran" = 1 ] || { echo "no gate matched: gates $*   (see $conf)" >&2; exit 2; }
 exit $failed

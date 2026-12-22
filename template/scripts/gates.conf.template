@@ -1,10 +1,16 @@
-# One gate per line:  name | directory (from the repo root) | command
+# One gate per line:  name [tier] | directory (from the repo root) | command
+# The tier is `fast` or `full`; a gate with none is full. `scripts/gates --fast` runs the fast ones, for each slice;
+# `scripts/gates` runs all of them, before the owner's walk and before a merge, and in CI on every push.
+# What belongs in each: docs/CLOSING_A_SLICE.md, "The two tiers".
 # Copy to scripts/gates.conf. Keep every gate that CLAUDE.md lists under "Primary Commands".
 # A gate that cannot fail is not a gate: a command that checks nothing (e.g. `tsc --noEmit -p .` on a project that
 # uses project references) is worse than none.
-lint      | .  | ruff check .
-test      | .  | pytest -q
-typecheck | ui | npm run typecheck
-frontend  | ui | npm run test -- --run
-md-wrap   | .  | python3 scripts/md_wrap_check.py
-adr-check | .  | python3 scripts/adr_check.py   # add `--from NNN` to start at a record number while older ones are backfilled
+lint fast      | .  | ruff check .
+test fast      | .  | pytest -q tests/unit
+test-all       | .  | pytest -q                           # no tier, so full: every test, not only the unit ones
+typecheck fast | ui | npm run typecheck
+frontend fast  | ui | npm run test -- --run
+smoke fast     | ui | npx playwright test --grep @smoke   # the few end-to-end tests this project names: tag them, or list their files here
+browser        | ui | npx playwright test                 # full: every end-to-end test
+md-wrap fast   | .  | python3 scripts/md_wrap_check.py
+adr-check fast | .  | python3 scripts/adr_check.py   # add `--from NNN` to start at a record number while older ones are backfilled
