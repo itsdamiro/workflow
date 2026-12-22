@@ -10,8 +10,8 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 03:37; doing: nothing, round merged on the owner's word; next: the owner's answers below.
-- **Active branch:** none; `round/ctx-mod` is merged to main.
+- **Last active:** 2026-12-23 03:38; doing: nothing, ADR 027 marked accepted; next: the owner's answers below.
+- **Active branch:** `round/accept-027` until it is merged, then none. It only marks ADR 027 accepted; `round/ctx-mod` is merged to main.
 - **Working on:** nothing. The context-size mod (ADR 027, `adapters/claude/ctx`) is the last round. The live mod loads from this checkout, so a branch without that folder has no status line in new sessions.
 - **Full gates:** about 45 s in one run, about 20 s with the three slow ones side by side; `vault-sync-test` is the slowest at 20 s (2026-12-23). CI was green on the round before its merge.
 
@@ -23,7 +23,6 @@ Terms:
 
 ## Waiting on the owner
 
-- Whether ADR 027 is accepted: it was merged while still marked proposed. Recommendation: yes.
 - Whether to build the "Clear and continue" button proposed in ADR 027. The spike says a mod can run `/clear`.
 - Whether the git-safety hook should let a push to a `round/...` branch through without a prompt. It asks on every push today, which stops an unattended slice at its last step. Recommendation: yes, for `round/...` only, as its own slice with tests; it loosens a safety hook, so it was left alone.
 - Whether ADR 005 and ADR 021 get a one-line amendment pointing at ADR 022 and 023, which replace their wording on commit, push and the two closes. Changing accepted records needs a yes. Recommendation: yes.
