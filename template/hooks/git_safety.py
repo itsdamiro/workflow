@@ -13,9 +13,10 @@ Blocked:   git checkout -- <file> / git checkout .   (discards uncommitted work)
 Asks:      git push                                   (publishing is the owner's go-ahead, not the assistant's), except a
            plain push to a round's branch: git [-C <path>] push [-u] origin round/<name>   (ADR 029: it is part of each slice)
 Reads through: a chain of commands (&&, ||, ;, |, & and newlines), leading VAR=value words and env/command/sudo/exec/time/nohup/nice,
-           bash|sh|zsh -c '...' and eval "...",
+           bash|sh|zsh -c '...' and eval "...", the commands of an if or a loop, redirections (`--hard>log`, `>log git ...`),
            a leading ( or {, combined short flags (-sm, -fu), and the file given to `git commit -F` / `--file`.
-Not read:  a command built at run time ($(...), a script file), a wrapper that takes an option with a value (`sudo -u x`).
+Not read:  a command built at run time ($(...), a script file), a wrapper that takes an option with a value (`sudo -u x`),
+           a `case` branch, the body of a function on the line that opens it.
 Malformed input lets the command run: a guard that can wedge every command would be worse than a gap.
 """
 
@@ -29,11 +30,15 @@ TRAILER = re.compile(r"co-authored-by|signed-off-by|generated with|noreply@anthr
 TRAILER_IN_FILE = re.compile(r"^(co-authored-by|signed-off-by):|generated with|noreply@anthropic\.com", re.I | re.M)
 ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 WRAPPERS = {"env", "command", "sudo", "exec", "time", "nohup", "nice"}
+OPENING = re.compile(r"(?:(?:do|then|else|elif|if|while|until)\b|[({!\s])*")  # what may stand before a command: a keyword, `(`, `{` or `!`
 OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix"}
 ROUND_BRANCH = re.compile(r"round/[\w.-]+")
 INNER_SHELL = re.compile(
     r"""\b(?:(?:bash|sh|zsh|dash|ksh)\b(?:\s+-[A-Za-z-]+)*?\s+-[A-Za-z]*c[A-Za-z]*|eval)\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")"""
 )
+QUOTED = r"""\\.|'[^']*'|"(?:[^"\\]|\\.)*\""""
+# A quoted piece (left alone), or as group 1 a redirection with its target: `2>&1`, `>/dev/null`, `&>> "my log"`, `<<EOF`.
+REDIRECTION = re.compile(rf"""{QUOTED}|(\d*(?:&?>|<)[<>]*[&|]?[ \t]*(?:{QUOTED}|[^\s;&|<>()"'\\])+)""")
 
 
 def unwrap(tokens: list[str]) -> list[str]:
@@ -70,12 +75,16 @@ def git_calls(command: str):
     """Each `git <sub> <args...>` found at the start of a shell segment (or inside `sh -c '...'`), as `(before, sub, args)`: `before` is every
     word up to the subcommand, `["FOO=1", "git", "-C", "repo"]`."""
     for inner in INNER_SHELL.finditer(command):
-        yield from git_calls(inner.group(1) or inner.group(2))
+        yield from git_calls(inner.group(1) or inner.group(2) or "")
     # Read twice, without and with a cut at a lone `&`: it may end a command (`sleep 1 & git add .`) or sit inside one (`git reset 2>&1 --hard`), where a cut hides the flag.
-    for segment in dict.fromkeys(segments(command.replace("&&", ";"), ";\n|") + segments(command, ";\n|&")):
+    # And once more without its redirections: one can touch a word (`git reset --hard>log`) or come first (`>log git add .`).
+    bare = REDIRECTION.sub(lambda m: " " if m[1] else m[0], command)
+    as_written = segments(command.replace("&&", ";"), ";\n|") + segments(command, ";\n|&")
+    for segment in dict.fromkeys(as_written + segments(bare, ";\n|&")):
+        redirected = [] if segment in as_written else [">"]  # told in `before`, so that a round push with a redirection still asks (ADR 029)
         segment = segment.strip()
-        if segment[:1] in ("(", "{", "!"):  # a group: `(git add .)`, `{ git add .; }`
-            segment = segment.lstrip("({! ").rstrip("}) ")
+        if start := OPENING.match(segment).end():  # `(git add .)`, `{ git add .; }`, `then git add .`
+            segment = segment[start:].rstrip("}) ")
         try:
             tokens = shlex.split(segment)
         except ValueError:
@@ -89,7 +98,7 @@ def git_calls(command: str):
         while i < len(rest) and rest[i].startswith("-"):  # git -C path, git -c k=v, --git-dir path, --no-pager
             i += 2 if rest[i] in OPTIONS_WITH_VALUE else 1
         if i < len(rest):
-            yield words[:len(words) - len(rest) + i], rest[i], rest[i + 1:]
+            yield redirected + words[:len(words) - len(rest) + i], rest[i], rest[i + 1:]
 
 
 def denied_dirs(cwd: str) -> list[str]:

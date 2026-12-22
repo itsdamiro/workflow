@@ -24,6 +24,12 @@ BLOCK = [
     "git push -f origin round/a", "git push origin +round/a",
     "sleep 1 & git reset --hard", "sleep 1 &git add .", "make |& git add .", "echo it's & git add .", "false || git add .", "git status\ngit add .",
     "git reset 2>&1 --hard", "cd x && git reset 2>&1 --hard", "git reset &>log --hard", "git reset HEAD~$((3&1)) --hard", "echo it's; git commit -m 'R&D' -s",  # an & inside a command hides nothing after it
+    "git reset --hard>/dev/null", "git reset --hard>&2", "git clean -f>/dev/null", "git add .>&2", "git reset&>log --hard", "git push -f>>log", "git reset --hard<<EOF\nx\nEOF",
+    ">log git reset --hard", "2>&1 git reset --hard", ">'my log' git add .", '> "my log" git add .', ">my\\ log git add .", "sleep 1 & >log git add .",  # nor does a redirection
+    'git add ".">log',
+    "for f in a b; do git add .; done", "if x; then git reset --hard; fi", "if x; then y; else git clean -f; fi", "if x; then y; elif git add .; then z; fi",
+    "if ! git add .; then x; fi", "while git add .; do x; done", "until git add .; do x; done",
+    "if x; then { git add .; }; fi", "for f in a; do (git add .); done", "if ! (git add .); then x; fi", "bash -c '' && git reset --hard",
 ]
 ALLOW = [
     "git status", "git diff", "git log --oneline -5", "git checkout main", "git checkout -b feature", "git switch main", "git restore --staged a.py",
@@ -35,6 +41,8 @@ ALLOW = [
     "(cd sub && git status)", "git restore --worktree-not a.py --staged", "git --git-dir x status",
     "git push origin round/a", "git push -u origin round/quiet-push", "git push origin round/a.b_c", "git push origin round/a round/b", "git -C repo push origin round/a",
     "sleep 1 & git status", 'git commit -m "a & git add . is blocked"', "echo a \\& git add .",
+    "git status>/dev/null", "git status 2>&1 | head", "git add a.py>log", "git commit -m 'a > git add . is blocked'", 'echo "x > y" "git add ."', "echo a \\> git add .", "echo '>\\' '; git add . #'",
+    "for f in a b; do git status; done", "ls>log; git push origin round/a", "sleep 1 & git push origin round/a", "if git diff --quiet; then echo same; fi", "git log --grep=do -- a.py",
 ]
 ASK = ["git push -u origin main", "FOO=1 git push", "bash -c 'git push'", "git push --force-with-lease", "git push", "git push origin main", "git commit -m x && git push",
     "git push origin", "git push -u origin", "git push origin round/a main", "git push origin main round/a", "git push origin round/a:main", "git push origin :round/a",
@@ -42,6 +50,8 @@ ASK = ["git push -u origin main", "FOO=1 git push", "bash -c 'git push'", "git p
     "git push origin round/$NAME", "git push origin round/a & git push origin main", "git push origin round/a && git push", "git push origin main; git push origin round/a",
     "git -c remote.origin.pushurl=https://example.com/x.git push origin round/a", "git -C repo -c remote.origin.url=x push origin round/a", "GIT_DIR=x git push origin round/a",
     "sleep 1 & git push origin main",
+    "if true; then git push origin main; fi", ">log git push origin main", "git push origin round/a>log", "git push origin round/a 2>&1", ">log git push origin round/a",
+    "git push>log origin round/a", "2>&1 git push origin round/a", "sleep 1 & git push origin round/a>log",  # only the plain shape is silent (ADR 029)
 ]
 
 
