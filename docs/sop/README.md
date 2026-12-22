@@ -1,6 +1,6 @@
 # Procedures
 
-Step-by-step runbooks any assistant can follow. Capabilities, not one tool's verbs. Each says what it needs and what it must not do.
+Step-by-step runbooks any assistant can follow. Capabilities, not one tool's verbs. Each says what it needs and what it must not do. How they fit together, and why each step exists: [the development process](../DEVELOPMENT_PROCESS.md).
 
 | SOP | What it is for |
 |---|---|

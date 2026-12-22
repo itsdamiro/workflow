@@ -28,7 +28,7 @@ These are standing working-practice rules, not audit findings — they apply to 
 
 ## 7. Verification discipline — no claiming done without evidence
 
-- Every gate the project has must pass before any change is reported complete — typecheck, lint, the full test suite, and the build, not whichever subset is quickest to run. Re-run them after every meaningful edit, not only once at the very end.
+- Every gate the project has must pass before a round is handed to the owner or merged — typecheck, lint, the full test suite, and the build. A slice inside a round closes on the fast tier plus the tests of what it touched, and is reported as exactly that, not as "all gates pass" (`CLOSING_A_SLICE.md`, "The two tiers"). Re-run the fast tier after every meaningful edit, not only once at the very end.
 - If there's a build step, it must succeed — and for anything UI-facing, actually load the feature and interact with it, don't just trust a green build.
 - If you can't verify something yourself (no browser available, can't run the affected service, etc.), **say so explicitly** rather than inferring success from static checks alone. "Typecheck and lint are clean; I couldn't click through the UI myself — can you take a look?" beats a confident claim that can't be backed up.
 - Read the actual diff before it's committed, not just a summary of the intended change — this is what catches anything that slipped in beyond the stated scope.

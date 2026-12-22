@@ -19,9 +19,10 @@ These are strict, not aspirational.
   ```
 
 - Referring to the underlying models (Claude, Gemini, or others) in code, docs, or configuration is fine, where the project's subject matter actually involves them. The rule is about authorship and tooling artifacts, not the project's subject matter.
+- **`docs/HANDOFF.md` is a project file and is committed** (ADR 022). It carries no private names, no home paths and nothing copied from the vault.
 
 ## Branching
 
-- **Default: commit straight to `main`.** Most work here is small and self-contained (a doc, a script, an ADR), and a branch would add ceremony without adding review, since there's no second person to review it.
-- **Branch when a change won't leave `main` working at every commit along the way**: a whole milestone that spans more than one sitting before it is usable. Merge back once it works end to end; delete the branch after.
-- The test, if it's ever unclear: can you answer "does `main` still work" with yes after every single commit in the change? Yes at every point → direct to `main`. No for a stretch in the middle → branch.
+- **Each round of work has its own branch**, `round/<n>` or `round/<name>`, cut from `main`. Every slice is committed and pushed there once its fast gates pass, and CI runs the full gates on each push.
+- **`main` changes only when the owner merges a round**, after walking through it, with the full gates green on the commit being merged. Nobody commits to `main` directly, and nothing is force-pushed.
+- A round is merged with a merge commit, not squashed, so git can tell that it is merged; the branch is then deleted.

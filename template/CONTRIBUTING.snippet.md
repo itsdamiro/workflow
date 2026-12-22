@@ -20,3 +20,10 @@ These are strict, not aspirational.
   ```
 
 - Referring to the underlying models (Claude, Gemini, or others) in code, docs, or configuration is fine, where the project's subject matter actually involves them. The rule is about authorship and tooling artifacts, not the product's subject matter.
+- **`docs/HANDOFF.md` is a project file and is committed.** It says where the work stands, so it carries no private names, no home paths and nothing copied from a private note.
+
+## Branching
+
+- **Each round of work has its own branch**, `round/<n>` or `round/<name>`, cut from `main`. Every slice is committed and pushed there once its fast gates pass, and CI runs the full gates on each push.
+- **`main` changes only when the owner merges a round**, after walking through it, with the full gates green on the commit being merged. Nobody commits to `main` directly, and nothing is force-pushed.
+- A round is merged with a merge commit, not squashed, so git can tell that it is merged; the branch is then deleted.

@@ -12,9 +12,9 @@ For any assistant, with the owner. Works for a new project and for one moving on
 
 1. Create the repository (`git init -b main`) or open the existing one.
 2. `template/adopt.sh <path-to-project> --name "<Project Name>"` (add `--gemini` for a `GEMINI.md`). It creates what is missing, never overwrites, adds the ignore block for assistant files, and installs a `commit-msg` git hook that refuses an attribution trailer (an existing hook is reported, never replaced).
-3. Fill the blanks in the contents page and `scripts/gates.conf`; run `scripts/gates` until it shows what you expect. A gate that cannot fail is not a gate.
+3. Fill the blanks in the contents page and `scripts/gates.conf`; run `scripts/gates` until it shows what you expect. A gate that cannot fail is not a gate. Mark the quick ones `fast` and name a smoke set (`docs/CLOSING_A_SLICE.md`, "The two tiers").
 4. List generated-output folders in `.claude/git-safety.deny-add`.
-5. Write `docs/HANDOFF.md`, then run `docs/sop/check-a-handoff.md` on it.
+5. Write `docs/HANDOFF.md`, then run `docs/sop/check-a-handoff.md` on it. Then commit it; the vault's path goes in the contents page, not here.
 6. Add the section of `template/CONTRIBUTING.snippet.md` to the project's `CONTRIBUTING.md`, with the owner's own identity.
 7. Write the first decision record (`docs/sop/write-an-adr.md`) before the first code.
 
@@ -25,3 +25,10 @@ Keep the old file until the new handoff passes its check. Order: hooks and gates
 ## Later
 
 `template/adopt.sh <path-to-project> --check` reports how the project differs from the template, and changes nothing. Differences in files meant to be filled in are expected; differences in shared files (standards, `scripts/gates`, `scripts/mutate.py`) mean the project is behind.
+
+**From version 21 to 22** (ADR 022), once the owner agrees to it for that project:
+
+1. Update `scripts/gates` first: the version 21 script takes `--fast` for the name of a gate, runs nothing and exits 0, which reads as a pass. Then merge the other shared files `--check` lists as different, and copy in `docs/DEVELOPMENT_PROCESS.md`.
+2. Mark the fast gates in `scripts/gates.conf` and add a smoke set. Until a gate is marked, `scripts/gates --fast` exits 2 and says so.
+3. Move the vault's path from `docs/HANDOFF.md` to the contents page, take out private names and home paths, then remove `docs/HANDOFF.md` from the project's `.gitignore` and commit it.
+4. Add "Branching" from `template/CONTRIBUTING.snippet.md` to the project's `CONTRIBUTING.md`, and start the next work on `round/<n>`.

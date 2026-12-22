@@ -46,7 +46,7 @@ template/adopt.sh <path-to-project> --check                     # later: report 
 
 It creates what is missing, never overwrites, adds the ignore block for assistant files, and installs a `commit-msg` git hook that refuses an attribution trailer, whatever tool made the commit. Then:
 
-1. Fill in the blanks in `CLAUDE.md` and `scripts/gates.conf` (one check per line: `name | directory | command`), and run `scripts/gates` until it shows what you expect.
+1. Fill in the blanks in `CLAUDE.md` and `scripts/gates.conf` (one check per line: `name [tier] | directory | command`), and run `scripts/gates` until it shows what you expect. Mark the quick ones `fast`: `scripts/gates --fast` is what each slice runs.
 2. List generated-output folders in `.claude/git-safety.deny-add`; the hook then blocks `git add <folder>`.
 3. Write `docs/HANDOFF.md` (under 60 lines, volatile facts only) and test it with `docs/sop/check-a-handoff.md`.
 4. Add the section of `template/CONTRIBUTING.snippet.md` to the project's `CONTRIBUTING.md`, with your own identity.
@@ -80,7 +80,7 @@ Read-only. Errors (bad frontmatter, a missing field, a broken link, a bad tag, a
 
 ### Each slice of work
 
-Decide first (a decision record), then build with tests, then close the slice with `docs/CLOSING_A_SLICE.md`. The last step is the handoff: tell any assistant "follow `docs/sop/handoff.md`", then start the next session fresh from `docs/HANDOFF.md`.
+`docs/DEVELOPMENT_PROCESS.md` explains the whole path, from idea to merge, and why each step exists. In short: decide first (a decision record), then build with tests on the round's branch, then close the slice with `docs/CLOSING_A_SLICE.md`. The last step is the handoff: tell any assistant "follow `docs/sop/handoff.md`", then start the next session fresh from `docs/HANDOFF.md`.
 
 ### Planned (not built)
 
@@ -88,6 +88,7 @@ Decide first (a decision record), then build with tests, then close the slice wi
 
 ## Where to read
 
+- `docs/DEVELOPMENT_PROCESS.md`: how a piece of work moves, and why.
 - `docs/SPEC.md`: the design.
 - `docs/decisions/`: why each choice was made, with the alternatives rejected.
 - `docs/sop/`: the step-by-step procedures.

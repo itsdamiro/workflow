@@ -12,8 +12,8 @@ There are two closes. Plain `/handoff` is the light close and never runs the che
 
 To find the repository, resolve the symlink this skill folder is reached through (it points into `template/skills/handoff` of the workflow repository); the repository root is two levels up from there. The close script (`scripts/close_slice.py`, which runs the sync, the stats line and the lint) is in its `scripts/`, and the project to hand off is the current working directory.
 
-You need the vault path: take it from the user's message, else from the terms at the top of the project's `docs/HANDOFF.md`, else ask. Do not guess one.
+You need the vault path: take it from the user's message, else from the `Vault for /handoff` line of the project's `CLAUDE.md`, else from the top of its `docs/HANDOFF.md` (projects on a template before version 22), else ask. Do not guess one.
 
 If the procedure cannot be found, say so and stop; do not improvise a different one.
 
-Running this skill is the owner's go-ahead to commit the slice's named files and push, and to commit and push the vault's generated notes (ADR 005 amendment, ADR 020); outside it, commit and push only when the owner says so.
+Running this skill is the owner's go-ahead to commit the slice's named files and push, and to commit and push the vault's generated notes (ADR 005 amendment, ADR 020).

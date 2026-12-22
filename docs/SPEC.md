@@ -107,18 +107,18 @@ One procedure, run when a slice's work is done (`docs/sop/handoff.md`); it commi
 | Step | When | Who |
 |---|---|---|
 | review the slice's diff for correctness (`/code-review`) and for over-engineering, together, before the commit | full | model reviews, owner decides |
-| run the gates, then commit the slice's named files | always | script and model |
+| run the gates (the fast tier inside a round, every gate for the owner's walk; ADR 022), then commit the slice's named files | always | script and model |
 | run the vault sync, the stats line and the lint, as one script (`scripts/close_slice.py`), which then commits the vault's changed `generated: true` notes by path (ADR 020) | always | script |
 | scan the slice's diff for a reusable pattern (cites file and lines; "none" is a valid result; drafts wait quietly) | always | model drafts, owner accepts when they choose |
 | propose captures, new notes and appended lines for the owner's side of the vault (ADR 017); written by `scripts/vault_write.py` only on the owner's yes | always | model proposes, owner approves, script writes |
-| draft `docs/HANDOFF.md` | always | model drafts, owner accepts |
+| draft and commit `docs/HANDOFF.md` | always | model drafts, owner accepts |
 | check the handoff with a fresh reader and the six questions | full | fresh session or another model |
 | push the branch, and the vault where ADR 020 allows, when the lint has no error | always | script and model |
 | report, short: what was pushed, what failed or was refused, the vault notes created and updated (by path; the close script lists them), what needs the owner | always | script and model |
 
 The stats line records the day, commit, commits since the last row, their first and last subject, and the context size at close, from the adapter (`adapters/claude/context-report/last_context.py` under Claude Code, ADR 015); `close_slice.py` runs it.
 
-Running `/handoff` is the owner's go-ahead to commit and push the slice and the vault's generated notes; outside it, commit and push stay the owner's call. Writing the ADR itself happens before the code and is not part of this.
+Running `/handoff` is the owner's go-ahead to commit and push the slice and the vault's generated notes. Outside it, a slice is committed and pushed on its round's branch as part of the work, and nothing reaches main without the owner's word (ADR 022). The whole path from idea to merge is `docs/DEVELOPMENT_PROCESS.md`. Writing the ADR itself happens before the code and is not part of this.
 
 ## 8. Session guard (removed)
 
@@ -126,7 +126,7 @@ The optional Claude Code mod that showed context size and a **Close slice** butt
 
 ## 9. Project types
 
-Language-neutral. `gates.conf` is `name | directory | command`. SOPs avoid assuming a UI, a server or a language. Only the code-map extractor is language-specific.
+Language-neutral. `gates.conf` is `name [tier] | directory | command`. SOPs avoid assuming a UI, a server or a language. Only the code-map extractor is language-specific.
 
 ## 10. Open questions
 
