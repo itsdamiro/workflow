@@ -10,14 +10,14 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 03:23; doing: nothing, the setting now names this repository's folder; next: the owner opens a new session and says whether the status line shows.
+- **Last active:** 2026-12-23 03:25; doing: nothing, slice closed, the live mod loads from this repository and the old folder is in the Trash; next: the owner's `/handoff full` and walk.
 - **Active branch:** `round/ctx-mod`, cut from main. `round/plain-words` (ADR 024 to 026, version 23) is also open, waiting for its own walk and merge.
 - **Working on:** ADR 027: the context-size mod moved to `adapters/claude/ctx`, new yellow wording, a line for the assistant at red, and a spike on `/clear`.
 - **Full gates:** about 45 s in one run, about 20 s with the three slow ones side by side; `vault-sync-test` is the slowest at 20 s (2026-12-23). CI was green on the round before its merge.
 
 ## Next, in order
 
-1. Finish ADR 027, MOD-1: the setting is switched (a backup is beside it). Once the owner has seen the status line in a new session, move the old mod folder to the Trash. Keep this checkout on the round's branch until the merge, or new sessions lose the status line.
+1. The owner walks and merges this round (ADR 027). MOD-1 is done: a new session showed the status line on 2026-12-23. Keep this checkout on the round's branch until the merge, or new sessions lose the status line.
 2. The owner types `/handoff full` for the open rounds: the vault then gets the cards of ADR 022 and 023, since the sync reads main.
 3. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
 4. Otherwise this project is in maintenance: open a session only if something breaks or a project adopts the template. New work starts on a new `round/<name>`.
