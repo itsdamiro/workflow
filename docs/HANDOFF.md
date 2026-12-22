@@ -6,33 +6,36 @@ Terms:
 
 - "The vault" is the owner's Obsidian folder, a private git repository of its own; its path is in the local-only `CLAUDE.md`. "This repo" is the workflow project you are in.
 - A "record" is a decision file (`docs/decisions/NNN-*.md`), cited as "ADR NNN"; a "card" is the vault note a script makes from it.
-- A "gate" is one line of `scripts/gates.conf`, run by `scripts/gates`. A "slice" is one shippable step, closed by `docs/CLOSING_A_SLICE.md`. A "round" is the slices between two walks by the owner, on its own `round/...` branch.
+- A "gate" is one line of `scripts/gates.conf`, run by `scripts/gates`. A "slice" is one shippable step, closed by `docs/CLOSING_A_SLICE.md`. A "round" is the slices between two walks by the owner, on its own `round/...` branch. The "light close" ends a slice and the "full close" ends a round (`docs/sop/handoff.md`). A "mod" is a plugin that changes Claude Code's own interface.
 
 ## Now
 
-- **Last active:** 2026-12-23 03:38; doing: nothing, ADR 027 marked accepted; next: the owner's answers below.
-- **Active branch:** `round/accept-027` until it is merged, then none. It only marks ADR 027 accepted; `round/ctx-mod` is merged to main.
-- **Working on:** nothing. The context-size mod (ADR 027, `adapters/claude/ctx`) is the last round. The live mod loads from this checkout, so a branch without that folder has no status line in new sessions.
-- **Full gates:** about 45 s in one run, about 20 s with the three slow ones side by side; `vault-sync-test` is the slowest at 20 s (2026-12-23). CI was green on the round before its merge.
+- **Last active:** 2026-12-23 05:04; doing: nothing, slice closed: ADR 028 is accepted and `round/clear-button` is merged into main on the owner's word; next: step 1 below.
+- **Active branch:** none; the next work starts a new `round/<name>` from main.
+- **Working on:** nothing. The last round brought the **Clear and continue** button of the `ctx` mod, `adapters/claude/ctx` (ADR 028), and two fixes from the review of template version 22: `template/adopt.sh` and `docs/sop/handoff-full.md`.
+- **Full gates:** 45 to 70 s in one run, about 30 s with the three slow ones side by side; `close-slice-test` and `vault-sync-test` are the slowest (2026-12-23). The live mod loads from this checkout, so whatever branch it is on is the button in use.
 
 ## Next, in order
 
-1. The owner types `/handoff full`: the vault then gets the cards of ADR 022, 023 and 027, since the sync reads main.
+1. The owner types `/handoff full` on a new branch (`docs/sop/handoff-full.md`, "If the round is already merged"), which brings the card of ADR 028 into the vault. The cards up to ADR 027 are there.
 2. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
-3. Otherwise this project is in maintenance: open a session only if something breaks or a project adopts the template. New work starts on a new `round/<name>`.
+
+## Your walk
+
+Nothing to walk. The last one was done on 2026-12-23: the owner pressed the button and said "I think its all good". The refusal of a press after a file changed (BTN-2) is covered by the mod's tests, and no button in a new session (BTN-3) was not reported separately; neither has been seen in the app by the assistant.
 
 ## Waiting on the owner
 
-- Whether to build the "Clear and continue" button proposed in ADR 027. The spike says a mod can run `/clear`.
-- Whether the git-safety hook should let a push to a `round/...` branch through without a prompt. It asks on every push today, which stops an unattended slice at its last step. Recommendation: yes, for `round/...` only, as its own slice with tests; it loosens a safety hook, so it was left alone.
-- Whether ADR 005 and ADR 021 get a one-line amendment pointing at ADR 022 and 023, which replace their wording on commit, push and the two closes. Changing accepted records needs a yes. Recommendation: yes.
+- Whether the git-safety hook should let a plain push to a `round/...` branch through without a prompt. Recommendation: yes, for a push that names such a branch as its destination, as its own slice with tests; it loosens a safety hook, so it was left alone.
+- Whether ADR 005 and ADR 021 get a one-line amendment pointing at ADR 022 and 023, which replace their wording on commit, push and the two closes. Recommendation: yes.
+- Whether to trim repeated prose, from the over-engineering review of version 22: the steps of the full close are listed again in `docs/SPEC.md` §7 and both READMEs, the vault-path lookup is in both `/handoff` adapters and `docs/sop/handoff-gemini.md`, and `template/scripts/gates.conf.template` runs the unit and smoke tests twice in a full run. Recommendation: yes, as one small slice.
 
 ## Decisions made
 
-- In ADR 027: the mod's tests are run by hand and are not a gate, because CI has no `claude` program; the setting names the repository folder, where the alternative was a link from the old path.
-- In ADR 022, to accept or reverse: a tier is written after the gate's name; a green CI run of the exact commit counts as the full gates; a name not in the gate list exits 2; the vault's path lives in the contents page.
-- In ADR 023: only the owner starts the full close; the vault lags one round; the full steps are a separate file, so a slice does not read them.
-- This repository follows its own template: its handoff is committed, and CONTRIBUTING says a branch per round where it said straight to main. The alternative was an exception. The slice checklist's step 4 gained the looking pass.
+- In ADR 028: the button needs a handoff committed during the session, where ADR 027 proposed any committed handoff; it shows at any size, where the alternative was only from the yellow limit.
+- In ADR 028, from the review: the button also waits for running subagents, and a press stops if a turn started while it was checking. `/clear` is queued by Claude Code, so a message sent in the last moment can still be cleared with it; the alternative was not to offer the button at all.
+- Declined from the over-engineering review: the second guard on `git log` (it protects a clear), the type alias (validation fails without it), and stating the round's diff once in `docs/sop/handoff-full.md` (the command is useful where it is used).
+- `adopt.sh` leaves a project's version number alone while its `scripts/gates` does not know `--fast`; the alternative was a note only. A full close after the merge reads the diff since the last full close and commits on a new branch; the alternative was to forbid it.
 
 ## How to pick this up cold
 
@@ -41,11 +44,10 @@ Never break: `CLAUDE.md`, "Never-break rules", is the full list, and `CONTRIBUTI
 ```
 scripts/gates --fast     # the fast gates, for each slice: one PASS or FAIL line per gate, exit 0 on pass; do not pipe it
 scripts/gates            # every gate: before the owner's walk and before a merge
-git status -sb           # whether anything is uncommitted or unpushed
+claude plugin test adapters/claude/ctx   # the mod's tests, by hand; if `claude` is not found, see docs/reference/GOTCHAS.md, "Validate and test a mod"
 ```
 
 ## Contents of the rest (read when the task needs it, one level down)
 
 - Working rules: `docs/COLLABORATION_STANDARDS.md`, `docs/CODE_QUALITY_STANDARDS.md`. The process and its reasons: `docs/DEVELOPMENT_PROCESS.md`
-- Closing a slice: `docs/CLOSING_A_SLICE.md`. Procedures: `docs/sop/README.md`
-- Design: `docs/SPEC.md`. Decisions: `docs/decisions/README.md`. Traps and recipes: `docs/reference/GOTCHAS.md`
+- Closing a slice: `docs/CLOSING_A_SLICE.md`. Procedures: `docs/sop/README.md`. Design: `docs/SPEC.md`. Decisions: `docs/decisions/README.md`. Traps and recipes: `docs/reference/GOTCHAS.md`

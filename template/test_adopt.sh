@@ -54,6 +54,12 @@ cp "$tmp/ignore" "$proj/.gitignore"
 echo "$out" | grep -q 'has no adr-check gate'; [ $? != 0 ]; ok $? "an adr-check gate with no tier is still seen"
 cmp -s "$proj/.gitignore" "$tmp/ignore" && [ "$(cat "$proj/docs/.template-version")" = 21 ]; ok $? "--check edits neither .gitignore nor the version"
 
+cp "$proj/scripts/gates" "$tmp/gates"; printf '#!/usr/bin/env bash\nexit 0\n' > "$proj/scripts/gates"
+"$here/adopt.sh" "$proj" 2>&1 | grep -q 'scripts/gates does not know --fast'; ok $? "a gates script without --fast gets a note"
+[ "$(cat "$proj/docs/.template-version")" = 21 ]; ok $? "a gates script without --fast holds the version back"
+cp "$tmp/gates" "$proj/scripts/gates"; "$here/adopt.sh" "$proj" >/dev/null 2>&1
+[ "$(cat "$proj/docs/.template-version")" = "$(cat "$here/VERSION")" ]; ok $? "the version moves once the gates script is current"
+
 rm "$proj/.git/hooks/commit-msg"
 "$here/adopt.sh" "$proj" --check 2>&1 | grep -q 'missing  git hook commit-msg'; ok $? "--check reports a missing hook"
 [ ! -e "$proj/.git/hooks/commit-msg" ]; ok $? "--check changes nothing"
