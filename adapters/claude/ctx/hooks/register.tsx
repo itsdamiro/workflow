@@ -1,4 +1,7 @@
+import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
+
+const canContinue = atom({ plugin: 'ctx', key: 'canContinue' } as const, false)
 
 // Absolute limits suit a large window; a smaller window caps them by share.
 const SOFT = 150000
@@ -29,6 +32,41 @@ async function refresh($: EngineInterface) {
   } catch {}
 }
 
+// The handoff is the last thing committed, nothing changed since, and this session wrote it (ADR 028).
+// A check that cannot run is a no.
+async function isHandedOff($: EngineInterface) {
+  const git = (...args: string[]) => $.process.run(['git', ...args])
+  try {
+    const status = await git('status', '--porcelain')
+    if (status.exitCode !== 0 || status.stdout !== '') return false
+    const last = await git('log', '-1', '--format=%H %ct', '--', ':/docs/HANDOFF.md')
+    const [sha, seconds] = last.stdout.trim().split(' ')
+    if (last.exitCode !== 0 || !sha) return false
+    const { startedAt } = await $.session.usage()
+    if (Number(seconds) * 1000 <= startedAt) return false // also what hides the button after a /clear
+    return (await git('diff', '--quiet', sha, 'HEAD')).exitCode === 0
+  } catch {
+    return false
+  }
+}
+
+async function clearAndContinue($: EngineInterface) {
+  const isSafe = await isHandedOff($)
+  await update($, canContinue, () => false)
+  if (!isSafe) {
+    $.ui.toast('Not cleared: something changed since the handoff')
+    return
+  }
+  try {
+    const before = await $.session.id()
+    await $.command.run({ command: 'clear' })
+    if ((await $.session.id()) === before) throw new Error('the session was not cleared')
+    await $.prompt.submit({ text: 'Read the handoff and continue.', asUser: true })
+  } catch (error) {
+    $.ui.toast(`Clear and continue stopped: ${error instanceof Error ? error.message : error}`)
+  }
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await refresh($)
@@ -37,7 +75,20 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     await refresh($)
+    const isSafe = await isHandedOff($)
+    await update($, canContinue, () => isSafe)
     return next(e)
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.props.hasSurvey || e.props.isWorking || !(await read($, canContinue))) return next(e)
+    const { Box, Button, Text } = $.ui.resolve(e)
+    return (
+      <Box gap="sm">
+        <Text dimColor>The handoff is committed.</Text>
+        <Button key="continue" label="Clear and continue" onPress={() => clearAndContinue($)} />
+      </Box>
+    )
   })
 
   // At red the assistant is told too. A failed reading adds nothing, and the prompt always goes on.

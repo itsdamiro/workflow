@@ -1,5 +1,6 @@
 {
   "name": "ctx",
-  "version": "0.5.0",
-  "description": "Shows the context size in the status line, colour-coded by when to clear, and tells the assistant when it is past the limit."
+  "version": "0.6.0",
+  "description": "Shows the context size in the status line, colour-coded by when to clear, and tells the assistant when it is past the limit. After a close, offers a button that clears and continues from the handoff.",
+  "types": "./types/index.d.ts"
 }
