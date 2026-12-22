@@ -11,6 +11,7 @@ type World = {
   isRepository: boolean
   clears: boolean
   agent: string // the status of the session's one subagent
+  duringCheck?: () => Promise<unknown> // runs at each git read
 }
 
 async function open($: any, on: any, change: Partial<World> = {}, props = {}) {
@@ -19,7 +20,6 @@ async function open($: any, on: any, change: Partial<World> = {}, props = {}) {
   }
   const did: string[] = []
   const git: (readonly string[])[] = []
-  let duringCheck = async () => {}
   let id = 'old'
   on('session.usage', () => ({ value: { startedAt: START, rateLimits: [], context: { tokens: 1000, window: 1000000 } } }))
   on('session.id', () => ({ value: id }))
@@ -32,9 +32,9 @@ async function open($: any, on: any, change: Partial<World> = {}, props = {}) {
   on('turn.start', (_: unknown, e: { turnId: string }) => ({ turnId: e.turnId }))
   on('session.end', (_: unknown, e: { sessionId: string }) => ({ sessionId: e.sessionId }))
   on('agent.list', () => ({ value: [{ id: 'a1', status: world.agent }] }))
-  on('process.run', async (_: unknown, e: { argv: readonly string[]; timeoutMs?: number }) => {
+  on('process.run', async (_: unknown, e: { argv: readonly string[] }) => {
     git.push(e.argv)
-    await duringCheck()
+    await world.duringCheck?.()
     const answer = (exitCode: number, stdout = '') => ({
       value: { exitCode, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false },
     })
@@ -56,11 +56,7 @@ async function open($: any, on: any, change: Partial<World> = {}, props = {}) {
   const band = await $.ui.mount({
     plugin: 'ctx', surface: 'desktop', component: 'AbovePrompt', props: { hasSurvey: false, isWorking: false, ...props },
   })
-  return {
-    band, did, git, world,
-    button: () => band.find({ key: 'continue' }),
-    onCheck: (run: () => Promise<void>) => { duringCheck = run },
-  }
+  return { band, did, git, world, button: () => band.find({ key: 'continue' }) }
 }
 
 test('a press clears, then submits the prompt, and the button goes', async ($, on) => {
@@ -96,13 +92,8 @@ test('a second press while the first is checking does nothing', async ($, on) =>
 })
 
 test('a turn that starts during the check: nothing is cleared', async ($, on) => {
-  const { band, did, onCheck } = await open($, on)
-  let isStarted = false
-  onCheck(async () => {
-    if (isStarted) return
-    isStarted = true
-    await $.turn.start({ text: 'one more thing', turnId: 't2' })
-  })
+  const { band, did, world } = await open($, on)
+  world.duringCheck = () => $.turn.start({ text: 'one more thing', turnId: 't2' })
   await band.press({ key: 'continue' })
   expect(did).toEqual(['toast: Not cleared: something changed since the handoff, or work is still running'])
   await band.unmount()

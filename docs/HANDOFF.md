@@ -10,36 +10,37 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 05:04; doing: nothing, slice closed: ADR 028 is accepted and `round/clear-button` is merged into main on the owner's word; next: step 1 below.
-- **Active branch:** none; the next work starts a new `round/<name>` from main.
-- **Working on:** nothing. The last round brought the **Clear and continue** button of the `ctx` mod, `adapters/claude/ctx` (ADR 028), and two fixes from the review of template version 22: `template/adopt.sh` and `docs/sop/handoff-full.md`.
-- **Full gates:** 45 to 70 s in one run, about 30 s with the three slow ones side by side; `close-slice-test` and `vault-sync-test` are the slowest (2026-12-23). The live mod loads from this checkout, so whatever branch it is on is the button in use.
+- **Last active:** 2026-12-23 05:15; doing: nothing, slice closed: the full close of `round/clear-button` (ADR 028) is done, and the owner approved the merge of `round/close-clear-button`; next: step 1 below.
+- **Active branch:** `round/close-clear-button` until it is merged, then none; the next work starts a new `round/<name>` from main.
+- **Working on:** nothing. `round/close-clear-button` holds what the full close left: a tidier test file and one corrected comment in the `ctx` mod, `adapters/claude/ctx`, and this handoff. The button itself, **Clear and continue**, is on main and behaves the same.
+- **Full gates:** about 60 s in one run (2026-12-23); `close-slice-test` and `vault-sync-test` are the slowest. The live mod loads from this checkout, so whatever branch it is on is the button in use.
 
 ## Next, in order
 
-1. The owner types `/handoff full` on a new branch (`docs/sop/handoff-full.md`, "If the round is already merged"), which brings the card of ADR 028 into the vault. The cards up to ADR 027 are there.
-2. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
+1. The owner answers the questions under "Waiting on the owner". Each yes that changes files is its own slice on a new `round/<name>` branch, and the hook change is a full slice (`docs/CLOSING_A_SLICE.md`); deleting the merged branches needs no slice. Done when each question has an answer and each yes is carried out (merged, where it is a slice). If `git branch -a --no-merged origin/main --list '*round/*'` still lists `round/close-clear-button`, first merge it with a merge commit and push main: the owner said yes on 2026-12-23.
+2. Bring each project from template version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
 
 ## Your walk
 
-Nothing to walk. The last one was done on 2026-12-23: the owner pressed the button and said "I think its all good". The refusal of a press after a file changed (BTN-2) is covered by the mod's tests, and no button in a new session (BTN-3) was not reported separately; neither has been seen in the app by the assistant.
+Nothing to walk: the last branch changed no behaviour. On 2026-12-23 the owner pressed the button and it worked (BTN-1 of ADR 028). Not seen in the app: a press refused after a file changed (BTN-2, covered by the mod's tests) and no button in a new session (BTN-3).
 
 ## Waiting on the owner
 
+- Whether to delete the merged round branches, locally and on GitHub (`CONTRIBUTING.md` says a merged branch is deleted). Recommendation: yes.
 - Whether the git-safety hook should let a plain push to a `round/...` branch through without a prompt. Recommendation: yes, for a push that names such a branch as its destination, as its own slice with tests; it loosens a safety hook, so it was left alone.
 - Whether ADR 005 and ADR 021 get a one-line amendment pointing at ADR 022 and 023, which replace their wording on commit, push and the two closes. Recommendation: yes.
-- Whether to trim repeated prose, from the over-engineering review of version 22: the steps of the full close are listed again in `docs/SPEC.md` §7 and both READMEs, the vault-path lookup is in both `/handoff` adapters and `docs/sop/handoff-gemini.md`, and `template/scripts/gates.conf.template` runs the unit and smoke tests twice in a full run. Recommendation: yes, as one small slice.
+- Whether to trim repeated prose, from the over-engineering review of template version 22: the steps of the full close are listed again in `docs/SPEC.md` §7 and both READMEs, the vault-path lookup is in both `/handoff` adapters and `docs/sop/handoff-gemini.md`, and `template/scripts/gates.conf.template` runs the unit and smoke tests twice in a full run. Recommendation: yes, as one slice.
 
 ## Decisions made
 
-- In ADR 028: the button needs a handoff committed during the session, where ADR 027 proposed any committed handoff; it shows at any size, where the alternative was only from the yellow limit.
-- In ADR 028, from the review: the button also waits for running subagents, and a press stops if a turn started while it was checking. `/clear` is queued by Claude Code, so a message sent in the last moment can still be cleared with it; the alternative was not to offer the button at all.
-- Declined from the over-engineering review: the second guard on `git log` (it protects a clear), the type alias (validation fails without it), and stating the round's diff once in `docs/sop/handoff-full.md` (the command is useful where it is used).
+- The full close reviewed only the fixes made after the round's first reviews; the alternative was to read the whole round again, which the procedure does not ask for.
+- Declined from the over-engineering review of this full close: removing the test "a subagent started after the button was drawn" (it pins a safety rule directly), and shortening the Check of BTN-2 in ADR 028 (changing an accepted record is the owner's call, and the text is right).
+- Declined from the over-engineering review of `round/clear-button`: the second guard on `git log` (it protects a clear), the type alias (validation fails without it), and stating the round's diff once in `docs/sop/handoff-full.md` (the command is useful where it is used).
 - `adopt.sh` leaves a project's version number alone while its `scripts/gates` does not know `--fast`; the alternative was a note only. A full close after the merge reads the diff since the last full close and commits on a new branch; the alternative was to forbid it.
 
 ## How to pick this up cold
 
-Never break: `CLAUDE.md`, "Never-break rules", is the full list, and `CONTRIBUTING.md` is its committed half. The ones that bite most: nothing reaches main without the owner's word; no attribution trailer, even if the tool adds one by default; stage named files only; nothing private in this public repo; no `git checkout -- <file>`, `restore`, `reset --hard` or `clean -f` (copy a backup back instead).
+Never break: `CLAUDE.md`, "Never-break rules", is the full list, and `CONTRIBUTING.md` is the committed part of it (identity, trailers, branching). The ones that bite most: nothing reaches main without the owner's word; no attribution trailer, even if the tool adds one by default; stage named files only; no force-push; nothing private in this public repo; no `git checkout -- <file>`, `restore`, `reset --hard` or `clean -f` (copy a backup back instead).
 
 ```
 scripts/gates --fast     # the fast gates, for each slice: one PASS or FAIL line per gate, exit 0 on pass; do not pipe it
