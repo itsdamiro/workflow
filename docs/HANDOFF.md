@@ -10,20 +10,20 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 03:34; doing: nothing, slice closed; next: the owner's `/handoff full` and walk.
-- **Active branch:** `round/ctx-mod`, cut from main.
-- **Working on:** ADR 027: the context-size mod moved to `adapters/claude/ctx`, new yellow wording, a line for the assistant at red, and a spike on `/clear`.
+- **Last active:** 2026-12-23 03:37; doing: nothing, round merged on the owner's word; next: the owner's answers below.
+- **Active branch:** none; `round/ctx-mod` is merged to main.
+- **Working on:** nothing. The context-size mod (ADR 027, `adapters/claude/ctx`) is the last round. The live mod loads from this checkout, so a branch without that folder has no status line in new sessions.
 - **Full gates:** about 45 s in one run, about 20 s with the three slow ones side by side; `vault-sync-test` is the slowest at 20 s (2026-12-23). CI was green on the round before its merge.
 
 ## Next, in order
 
-1. The owner walks and merges this round (ADR 027). MOD-1 is done: a new session showed the status line on 2026-12-23. Keep this checkout on the round's branch until the merge, or new sessions lose the status line.
-2. The owner types `/handoff full`: the vault then gets the cards of ADR 022 and 023, since the sync reads main.
-3. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
-4. Otherwise this project is in maintenance: open a session only if something breaks or a project adopts the template. New work starts on a new `round/<name>`.
+1. The owner types `/handoff full`: the vault then gets the cards of ADR 022, 023 and 027, since the sync reads main.
+2. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
+3. Otherwise this project is in maintenance: open a session only if something breaks or a project adopts the template. New work starts on a new `round/<name>`.
 
 ## Waiting on the owner
 
+- Whether ADR 027 is accepted: it was merged while still marked proposed. Recommendation: yes.
 - Whether to build the "Clear and continue" button proposed in ADR 027. The spike says a mod can run `/clear`.
 - Whether the git-safety hook should let a push to a `round/...` branch through without a prompt. It asks on every push today, which stops an unattended slice at its last step. Recommendation: yes, for `round/...` only, as its own slice with tests; it loosens a safety hook, so it was left alone.
 - Whether ADR 005 and ADR 021 get a one-line amendment pointing at ADR 022 and 023, which replace their wording on commit, push and the two closes. Changing accepted records needs a yes. Recommendation: yes.
