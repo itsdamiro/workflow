@@ -26,3 +26,4 @@ Lightweight records for anything durable. Format: `TEMPLATE.md`. Standard: `docs
 | [020](020-the-close-commits-the-vaults-generated-notes.md) | The close commits the vault's generated notes by path, and pushes the vault beside the project | Accepted |
 | [021](021-ask-only-for-listed-decisions.md) | The assistant asks only for decisions on a short list, and logs the rest for review at the close | Accepted |
 | [022](022-tiered-gates-and-a-branch-per-round.md) | Gates have a fast tier for each slice, and each round of work has its own pushed branch | Accepted |
+| [023](023-light-slices-and-a-full-close-at-the-walk.md) | A slice inside a round closes light, and the full close runs once, at the owner's walk | Accepted |
