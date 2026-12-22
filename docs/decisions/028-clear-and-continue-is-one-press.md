@@ -22,21 +22,22 @@ tags: [type/decision, status/proposed, project/workflow, topic/cost, topic/data-
 
 ## Decision
 
-1. **When it is offered.** All three hold, read with git after each turn: `git status` shows nothing modified or untracked; the files are the same as at the last commit of `docs/HANDOFF.md`; and that commit is newer than the session's start. It is not drawn while a turn runs. The size does not matter: a slice can end at any size.
-2. **What a press does.** It checks again. If a check fails or cannot be run, the button goes away with a short message and nothing is cleared. Otherwise it runs `/clear`, and submits the prompt only if a new session id took over.
+1. **When it is offered.** All four hold, read after each turn of the main conversation: `git status` shows nothing modified or untracked; the files are the same as at the last commit of `docs/HANDOFF.md`; that commit is newer than the session's start; and no subagent is still at work. It is not drawn while a turn runs. The size does not matter: a slice can end at any size.
+2. **What a press does.** It checks again, and a second press while it does so is ignored. If a check fails or cannot be run, or a turn started in the meantime, the button goes away with a short message and nothing is cleared. Otherwise it runs `/clear`, and submits the prompt only if a new session id took over.
 3. **It never runs by itself.** Only a press starts it.
 
 The criteria:
 
 - **BTN-1.** Goal: starting fresh is one step. Mechanism: the button runs `/clear`, then submits the prompt as the owner's. Must not change: the status line and the line at red (ADR 027). Check: in the desktop app, close a slice and press it; the conversation empties and the assistant reads the handoff.
-- **BTN-2.** Goal: no work is lost by a press. Mechanism: the checks of decision 1, made again at the press. Way back: a cleared conversation can still be resumed. Check: `claude plugin test adapters/claude/ctx`; the cases show no button for a changed file, for a commit after the handoff and outside a repository, and no `/clear` when a file changed after the button was drawn.
-- **BTN-3.** Goal: it does not nag. Mechanism: the handoff commit must be newer than the session. Check: open a new session, or press the button; no button shows until the next close.
+- **BTN-2.** Goal: no work is lost by a press. Mechanism: the checks of decision 1, made again at the press. Way back: a cleared conversation can still be resumed. Check: `claude plugin test adapters/claude/ctx`; the cases show no button for a changed file, for a commit after the handoff, outside a repository or while a subagent works, and no `/clear` when a file changed, a subagent started or a turn began after the button was drawn, nor a second one for a double press.
+- **BTN-3.** Goal: it does not nag. Mechanism: the handoff commit must be newer than the session, and the end of a session, a typed `/clear` included, takes the button away. Check: open a new session, press the button, or type `/clear`; no button shows until the next close.
 
 ## Consequences
 
 - Easier: the close and the fresh start follow each other, which is what the limits of ADR 001 ask for.
-- Harder: three git reads after each turn, in every project the mod loads in. One that commits no handoff stops at the first or second.
+- Harder: three git reads after each turn of the main conversation, each stopped after three seconds and none taking git's index lock, in every project the mod loads in. One that commits no handoff stops at the first or second.
 - Harder: a handoff committed by another session in the same folder also brings the button up here. The checks still hold, so nothing uncommitted is lost, but the conversation cleared may be about something else.
+- Left open: Claude Code queues `/clear` until the session is idle. A message sent in the moment between the check and the clear can still have its turn cleared; the conversation can be resumed.
 - Not checked by a script: that the desktop app draws the button and that `/clear` runs from a press. BTN-1 is the owner's to try.
 - Commits that are not pushed do not hold the button back: `/clear` does not touch them.
 

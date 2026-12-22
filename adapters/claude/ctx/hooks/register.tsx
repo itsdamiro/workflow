@@ -32,11 +32,15 @@ async function refresh($: EngineInterface) {
   } catch {}
 }
 
-// The handoff is the last thing committed, nothing changed since, and this session wrote it (ADR 028).
-// A check that cannot run is a no.
+const BUSY = ['pending', 'running', 'waiting']
+
+// The handoff is the last thing committed, nothing changed since, this session wrote it, and no subagent is
+// still at work (ADR 028). A check that cannot run, or takes too long, is a no.
 async function isHandedOff($: EngineInterface) {
-  const git = (...args: string[]) => $.process.run(['git', ...args])
+  // These run unasked, so they must not take the index lock from a git command of the owner's.
+  const git = (...args: string[]) => $.process.run(['git', '--no-optional-locks', ...args], { timeoutMs: 3000 })
   try {
+    if ((await $.agent.list()).some(agent => BUSY.includes(agent.status))) return false
     const status = await git('status', '--porcelain')
     if (status.exitCode !== 0 || status.stdout !== '') return false
     const last = await git('log', '-1', '--format=%H %ct', '--', ':/docs/HANDOFF.md')
@@ -50,20 +54,28 @@ async function isHandedOff($: EngineInterface) {
   }
 }
 
+let turns = 0 // turns started, so a press can tell that one began while it was checking
+let isPressed = false
+
 async function clearAndContinue($: EngineInterface) {
-  const isSafe = await isHandedOff($)
-  await update($, canContinue, () => false)
-  if (!isSafe) {
-    $.ui.toast('Not cleared: something changed since the handoff')
-    return
-  }
+  if (isPressed) return // a double press would clear the new session too
+  isPressed = true
   try {
+    const turnsBefore = turns
+    const isSafe = await isHandedOff($)
+    await update($, canContinue, () => false)
+    if (!isSafe || turns !== turnsBefore) {
+      $.ui.toast('Not cleared: something changed since the handoff, or work is still running')
+      return
+    }
     const before = await $.session.id()
     await $.command.run({ command: 'clear' })
     if ((await $.session.id()) === before) throw new Error('the session was not cleared')
     await $.prompt.submit({ text: 'Read the handoff and continue.', asUser: true })
   } catch (error) {
     $.ui.toast(`Clear and continue stopped: ${error instanceof Error ? error.message : error}`)
+  } finally {
+    isPressed = false
   }
 }
 
@@ -73,8 +85,20 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // A /clear typed by hand raises this and no session.start.
+  on('session.end', async ($, e, next) => {
+    await update($, canContinue, () => false)
+    return next(e)
+  })
+
+  on('turn.start', ($, e, next) => {
+    turns += 1
+    return next(e)
+  })
+
   on('turn.complete', async ($, e, next) => {
     await refresh($)
+    if (e.agentId) return next(e) // a subagent's end is never the moment to clear
     const isSafe = await isHandedOff($)
     await update($, canContinue, () => isSafe)
     return next(e)
