@@ -73,6 +73,11 @@ fi
 if [ -e "$proj/scripts/gates.conf" ] && ! grep -qsE '^[[:space:]]*[^#|[:space:]]+[[:space:]]+fast[[:space:]]*\|' "$proj/scripts/gates.conf"; then
   echo "  note     scripts/gates.conf marks no gate fast, so scripts/gates --fast has nothing to run: write  lint fast | . | ...  (docs/CLOSING_A_SLICE.md, \"The two tiers\")"
 fi
+oldgates=0
+if [ -e "$proj/scripts/gates" ] && ! grep -qs -e '--fast' "$proj/scripts/gates"; then
+  oldgates=1
+  echo "  note     scripts/gates does not know --fast: it would run nothing and exit 0. Copy $here/scripts/gates over it; until then the project stays on version $installed"
+fi
 if git -C "$proj" check-ignore -q docs/HANDOFF.md 2>/dev/null || { [ "$installed" != "$version" ] && [ "$installed" != none ] && ! git -C "$proj" ls-files --error-unmatch docs/HANDOFF.md >/dev/null 2>&1; }; then
   echo "  note     docs/HANDOFF.md is not tracked by git, and is a committed file since template v22: take private names and home paths out of it, remove any ignore line, then commit it"
 fi
@@ -88,7 +93,8 @@ fi
 mkdir -p "$proj/.claude"
 [ -e "$proj/.claude/git-safety.deny-add" ] || printf '# one path per line: `git add <path>` is blocked; stage its files by name\n' > "$proj/.claude/git-safety.deny-add"
 
-echo "$version" > "$proj/docs/.template-version"
+# the version says that `scripts/gates --fast` can be trusted (docs/sop/start-a-fresh-session.md), so an old gates script holds it back
+[ "$oldgates" = 1 ] || echo "$version" > "$proj/docs/.template-version"
 cat <<MSG
 
 next:
