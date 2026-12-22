@@ -10,27 +10,24 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 05:01; doing: nothing, slice closed: the button (ADR 028) is reviewed, fixed and seen above the prompt in the desktop app, but nobody has pressed it; the round is not merged; next: step 1 below, the owner's walk.
+- **Last active:** 2026-12-23 05:03; doing: nothing, slice closed: the button (ADR 028) was pressed in the desktop app and worked: the session's transcript marks both the `/clear` and the prompt as sent by the `ctx` mod; the round is not merged; next: step 1 below, the owner's word on the merge.
 - **Active branch:** `round/clear-button` until it is merged, then none.
-- **Working on:** the **Clear and continue** button of the `ctx` mod, `adapters/claude/ctx` (ADR 028), and two fixes from the review of template version 22: `template/adopt.sh` and `docs/sop/handoff-full.md`. Both reviews are done. Done when the owner has pressed the button in the desktop app (BTN-1) and the round is merged.
+- **Working on:** the **Clear and continue** button of the `ctx` mod, `adapters/claude/ctx` (ADR 028), and two fixes from the review of template version 22: `template/adopt.sh` and `docs/sop/handoff-full.md`. Both reviews are done. BTN-1 is seen to work; done when the round is merged.
 - **Full gates:** 45 to 70 s in one run, about 30 s with the three slow ones side by side; `close-slice-test` and `vault-sync-test` are the slowest (2026-12-23). The live mod loads from this checkout, so keep it on this branch while the button is tried. Try it in a new session: one opened before the review's fixes may run the older button.
 
 ## Next, in order
 
-1. The owner does "Your walk" and merges, or says what to change.
+1. The owner says whether to merge the round into main; every gate passed on 2026-12-23.
 2. After that merge, the owner types `/handoff full` on a new branch (`docs/sop/handoff-full.md`, "If the round is already merged"), which brings the card of ADR 028 into the vault. The cards up to ADR 027 are there.
 3. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
 
 ## Your walk
 
-1. Open a new session in this folder → no button above the prompt. (BTN-3)
-2. Ask it to rewrite the "Last active" line of `docs/HANDOFF.md` and commit → "The handoff is committed." and **Clear and continue** appear above the prompt. (BTN-1)
-3. Create an empty file in the folder, then press the button → a message says it was not cleared, and the conversation is still there. Delete the file. (BTN-2)
-4. Send any short message, so that the button comes back, and press it → the conversation empties and the assistant reads the handoff, and no button is left. (BTN-1, BTN-3)
+Done on 2026-12-23: the owner pressed the button and said "I think its all good". The refusal of a press after a file changed (BTN-2) is covered by the mod's tests, and no button in a new session (BTN-3) was not reported separately; neither has been seen in the app by the assistant.
 
 ## Waiting on the owner
 
-- ADR 028 is `proposed`: accept or change it after the walk. Recommendation: accept if the walk passes.
+- Whether to accept ADR 028, which is `proposed`, and merge the round into main. Recommendation: yes to both.
 - Whether the git-safety hook should let a plain push to a `round/...` branch through without a prompt. Recommendation: yes, for a push that names such a branch as its destination, as its own slice with tests; it loosens a safety hook, so it was left alone.
 - Whether ADR 005 and ADR 021 get a one-line amendment pointing at ADR 022 and 023, which replace their wording on commit, push and the two closes. Recommendation: yes.
 - Whether to trim repeated prose, from the over-engineering review of version 22: the steps of the full close are listed again in `docs/SPEC.md` §7 and both READMEs, the vault-path lookup is in both `/handoff` adapters and `docs/sop/handoff-gemini.md`, and `template/scripts/gates.conf.template` runs the unit and smoke tests twice in a full run. Recommendation: yes, as one small slice.

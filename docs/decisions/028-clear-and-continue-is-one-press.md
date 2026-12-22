@@ -38,7 +38,7 @@ The criteria:
 - Harder: three git reads after each turn of the main conversation, each stopped after three seconds and none taking git's index lock, in every project the mod loads in. One that commits no handoff stops at the first or second.
 - Harder: a handoff committed by another session in the same folder also brings the button up here. The checks still hold, so nothing uncommitted is lost, but the conversation cleared may be about something else.
 - Left open: Claude Code queues `/clear` until the session is idle. A message sent in the moment between the check and the clear can still have its turn cleared; the conversation can be resumed.
-- Not checked by a script: that the desktop app draws the button and that `/clear` runs from a press. BTN-1 is the owner's to try.
+- Not checked by a script: that the desktop app draws the button and that `/clear` runs from a press. The owner pressed it there on 2026-12-23 (Claude Code 2.1.354): the conversation was cleared, and the new session's transcript marks the `/clear` and the prompt as sent by the mod (BTN-1).
 - Commits that are not pushed do not hold the button back: `/clear` does not touch them.
 
 ## Alternatives rejected
