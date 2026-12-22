@@ -70,6 +70,14 @@ python3 adapters/claude/context-report/last_context.py   # Claude Code: prints N
 
 Adds one row to `<vault>/Projects/<name>/<name> - Stats.md`: the day, the commit, the commits since the last row and their first and last subject. Earlier rows are never rewritten, and a second run on the same commit changes nothing. `/handoff full` runs both. See ADR 014 and ADR 015.
 
+### Show the context size (Claude Code)
+
+```bash
+claude plugin test adapters/claude/ctx   # the mod's tests; they need the claude program, so they are not a gate
+```
+
+A mod for the status line: green, yellow ("close after this slice") from 150k tokens, red ("clear now") from 200k, when it also tells the assistant to close. To load it, name this folder by its absolute path in `CLAUDE_CODE_PLUGIN_DIRS`, in the `env` block of the Claude Code user settings, and open a new session. See ADR 027.
+
 ### Check the vault
 
 ```bash

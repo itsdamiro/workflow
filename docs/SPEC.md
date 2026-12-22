@@ -122,7 +122,7 @@ Running `/handoff full` is the owner's go-ahead to commit and push the work and 
 
 ## 8. Session guard (removed)
 
-The optional Claude Code mod that showed context size and a **Close slice** button was removed on 2026-10-20 (ADR 001, amendment of that day). The owner types `/handoff`; the hard git rules stay in a hook.
+The optional Claude Code mod that showed context size and a **Close slice** button was removed on 2026-10-20 (ADR 001, amendment of that day). The owner types `/handoff`; the hard git rules stay in a hook. A smaller mod, `adapters/claude/ctx`, shows the size in the status line and tells the assistant when it passes the hard limit; it has no button (ADR 027).
 
 ## 9. Project types
 
