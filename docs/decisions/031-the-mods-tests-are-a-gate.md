@@ -1,12 +1,12 @@
 ---
 type: decision
-status: proposed
+status: accepted
 date: 2026-12-23
 projects: [workflow]
 concepts: [Session length]
 amends: [027]
 supersedes: []
-tags: [type/decision, status/proposed, project/workflow, topic/architecture, topic/data-safety]
+tags: [type/decision, status/accepted, project/workflow, topic/architecture, topic/data-safety]
 ---
 
 # 031 — The mod's tests are a gate, and CI installs the program they need
@@ -39,3 +39,5 @@ This adds a dependency to CI, so it waits for the owner's yes.
 
 - **A step in the full close only.** Nothing is installed in CI, but the step is a sentence someone can miss, and the close procedure serves every project while the mod is in one. Right if the package does not work on the runner.
 - **A gate that passes with a warning where `claude` is missing.** It cannot fail there, which ADR 027 already refused.
+
+**Accepted by the owner** on 2026-12-23, in chat: the gate, and the `claude` program installed in CI.

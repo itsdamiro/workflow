@@ -1,12 +1,12 @@
 ---
 type: decision
-status: proposed
+status: accepted
 date: 2026-12-23
 projects: [workflow]
 concepts: [Source of truth]
 amends: [027]
 supersedes: []
-tags: [type/decision, status/proposed, project/workflow, topic/architecture, topic/data-safety]
+tags: [type/decision, status/accepted, project/workflow, topic/architecture, topic/data-safety]
 ---
 
 # 030 — The hook, the skills and the mod in use load from a second checkout that stays on main
@@ -41,3 +41,5 @@ Steps 2 and 3 change the owner's settings and wait for a yes.
 - **Copy the files into the configuration folder.** Copies drift and have no history (ADR 027 refused the same). Right on a machine without this repository.
 - **Keep this folder on main and do rounds in worktrees.** Nothing would need repointing, but one habit slip puts unfinished work back in use, and a new worktree lacks the local-only files. Right if parallel rounds become normal.
 - **Update the second checkout from a git hook after each merge.** No step to forget, but it is one more unversioned script on the machine. Right if the step is forgotten once.
+
+**Accepted by the owner** on 2026-12-23, in chat: the second checkout, the links and the mod setting moved to it.

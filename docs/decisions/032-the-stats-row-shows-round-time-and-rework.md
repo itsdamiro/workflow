@@ -1,12 +1,12 @@
 ---
 type: decision
-status: proposed
+status: accepted
 date: 2026-12-23
 projects: [workflow]
 concepts: [Handoff]
 amends: [014]
 supersedes: []
-tags: [type/decision, status/proposed, project/workflow, topic/observability, topic/cost]
+tags: [type/decision, status/accepted, project/workflow, topic/observability, topic/cost]
 ---
 
 # 032 — The stats row shows how long a round took and what changed after the walk's handoff
@@ -44,3 +44,5 @@ An example row, from real numbers, with the context size left as a dash:
 - **Count every commit after the handoff.** Simpler, but it reports 1 for a round that had no rework. Right if the handoff stops being rewritten after the walk.
 - **Write start and end times into the handoff.** More exact, but a person or a model has to keep it up. Right if the start of work matters more than the first commit.
 - **A separate note.** Another file per project for two numbers. Right when a chart is built.
+
+**Accepted by the owner** on 2026-12-23, in chat: the two columns, as in the example row.

@@ -11,6 +11,8 @@ tags: [type/decision, status/accepted, project/workflow, topic/cost, topic/data-
 
 # 022 — Gates have a fast tier for each slice, and each round of work has its own pushed branch
 
+> **Partly replaced on 2026-12-23** by [029](029-a-plain-push-to-a-round-branch-is-not-asked-about.md) (the git-safety hook no longer asks about a plain push to a round's branch); this record stays as written.
+
 > **Summary.** A slice runs the fast gates and its own tests, then is pushed to the round's branch, where CI runs every gate while the next slice starts; the full gates pass before the owner's walk and before a merge. The handoff is committed and travels on the branch. Waiting drops and a lost machine loses little; the cost is that a slow failure is found one slice late.
 
 ## Context
