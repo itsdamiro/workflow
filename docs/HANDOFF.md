@@ -10,34 +10,31 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 06:43; doing: nothing, slice closed: the owner approved the merge of `round/hook-redirections` on 2026-12-23; next: step 1 below.
-- **Active branch:** none once `round/hook-redirections` is merged; the next work starts a new `round/<name>` from main.
-- **Working on:** nothing. The last round, `round/hook-redirections`, made the git-safety hook read a git command beside a redirection and one inside an `if` or a loop. The template stays on version 23, because projects use the hook through a link.
-- **Full gates:** every one passes (2026-12-23): 30 to 50 s with `vault-sync-test`, `stats-line-test` and `close-slice-test` each started beside `scripts/gates --fast`. The live hook and the live mod load from this checkout, so whatever branch it is on is the one in use.
+- **Last active:** 2026-12-23 06:52; doing: nothing, slice closed: REVIEW-1 is done, and three proposals wait for the owner; next: step 1 below.
+- **Active branch:** `round/live-copy` until it is merged, then none.
+- **Working on:** the round of four criteria the owner asked for on 2026-12-23: LIVE-1, REVIEW-1, MODTEST-1, MEASURE-1. No setting on the machine has changed, and nothing of the three proposals is built.
+- **Full gates:** last run in full before this round (2026-12-23, 30 to 50 s with the three slow gates run side by side). This slice ran the fast tier only. The live hook and the live mod still load from this checkout, so this branch's hook is the one in use.
 
 ## Next, in order
 
-1. If `git branch -a --no-merged origin/main --list '*round/*'` still lists `round/hook-redirections`, finish its merge: a merge commit, push main, delete the branch. The owner said yes on 2026-12-23.
-2. Start a new round with the four criteria below, which the owner asked for on 2026-12-23. Follow `docs/CLOSING_A_SLICE.md`, write a decision record first where one is needed, push the round's branch, do not merge (the owner walks it first), and change nothing in the workflow beyond these four. Explain in plain words: the owner does not read code.
+1. Get the owner's answers under "Waiting on the owner", then build each yes as its own slice, in the order LIVE-1, MODTEST-1, MEASURE-1. The steps and the Check of each are in ADR 030, 031 and 032. Mark a record accepted, with the date, once the owner says so.
+2. When the owner asks for it, `/handoff full`, then the walk. Its two reviews still have to read this round's own changes to `template/hooks/git_safety.py`: no independent reader has seen them. Do not merge before the walk.
 3. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
-
-## The next round's criteria
-
-- **LIVE-1.** The hook and the `ctx` mod that run on the owner's machine are never work in progress. A second checkout, a git worktree beside this folder, always stays on main; the hook links and the mod setting point at it; the merge procedure gets one step that updates it after each merge. It changes the owner's Claude settings: show the plan and wait for a yes. Check: switch this folder to another branch, open a new session, and the status line and the hook still work.
-- **REVIEW-1.** `round/quiet-push` loosened the hook and was merged before its walk. Run both reviews of the checklist (correctness, over-engineering) on that round's whole diff, with readers who did not write it. Fix real findings in the round; decline the rest with one line each. Check: the report lists every finding, in plain words, and what was done about it. Its full close has run since. Two findings on it are open: `docs/SPEC.md` §7 names steps "marked *check*", marks that no longer exist; and the `test-rest` and `browser` lines of `template/scripts/gates.conf.template` can fail on a project that has only fast tests.
-- **MODTEST-1.** A change to `adapters/claude/ctx` cannot reach main unless the mod's tests ran. CI has no `claude` program, and a check that skips itself does not count (ADR 027). Propose the smallest honest way, for example a step of the full close that fails loudly when they were not run, and build it after the owner agrees. Check: break one line of the mod so that a test fails, and show that the close refuses to go on.
-- **MEASURE-1.** Propose, as a decision record for the owner to accept, the smallest addition to the stats row that uses git alone: the time from a round's first commit to its merge, and the number of commits after the handoff for the walk (a rough count of rework). Build nothing until it is accepted. Check: the record shows one example row.
 
 ## Waiting on the owner
 
-- Whether a question appeared for LOOP-2, `if true; then git push --dry-run origin main; fi`. The hook answers "ask", but the command ran in the app. If no question appeared, the app's permission mode passes over the hook's questions, and a push to main is not confirmed there. RED-1 and LOOP-1 were blocked as expected.
+- LIVE-1 (ADR 030): a yes to create the second checkout, move the links to it and change the mod setting. Recommendation: yes.
+- MODTEST-1 (ADR 031): a yes to install the `claude` program in CI, a new dependency there. Recommendation: yes; if it does not run on the CI machine, fall back to a step of the full close.
+- MEASURE-1 (ADR 032): accept the two new columns, or not. Recommendation: yes.
+- A one-line pointer to ADR 029 at the top of ADR 005 and ADR 022, which still say that every push asks. They are accepted records. Recommendation: yes.
 
 ## Decisions made
 
-- The hook reads each command a third time, with its redirections taken out. The alternative was to change the two readings it had; an added reading can only make it stricter, so a push with a redirection still asks (ADR 029).
-- The hook still reads the body of a heredoc as commands, so a text that quotes a forbidden command can be blocked. The alternative was to skip heredoc bodies, but some are run by a shell.
-- A `case` branch, and the body of a function on the line that opens it, stay unread. The alternative needs more shell grammar than a guard against accidents earns.
-- The fix has no decision record, because it closes a gap in a rule that already stands. The alternative was an ADR 030.
+- The hook now asks about a round push when the same command also runs `git remote` or `git config` or sets a `GIT_` variable, because each can change where the push goes. The alternative was only to write the gap down. A change made by an earlier, separate command stays unseen.
+- The split test lines of the gates template stay, with a note to leave a line out until it has a test to run. The alternative, going back to running every test twice, reverses a trim the owner agreed to.
+- Three copies of the full close's details went (`docs/SPEC.md` §7, the `/handoff` skill and the Gemini command); the procedure file holds them.
+- Declined from the over-engineering review: a shorter form of one line in the hook (same behaviour, no gain), allowing only one branch per push (needs a change to ADR 029 and saves nothing), and shortening who does what in `docs/SPEC.md` §7 (it is the design, not a step list).
+- LOOP-2 is settled: the owner saw the hook's question in the app and approved it, so a push to main inside an `if` is confirmed there.
 
 ## How to pick this up cold
 
