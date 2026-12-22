@@ -44,6 +44,15 @@ The criteria:
 - Harder: the mod's tests need the `claude` program, which the CI runner does not have. They are run by hand and are not a line in `scripts/gates.conf`, because a gate that skips itself where the program is missing cannot fail there.
 - Open: if ADR 026's hook is installed as well, the assistant gets two lines at red. One of them should go before both are live.
 
+## What the spike found (2026-12-23)
+
+- **In the test runner it cannot be answered.** `claude plugin test` rejects the call with "no implementation for command.run": nothing stands beneath the mod there.
+- **In a real session it works.** A throwaway mod ran in a headless Claude Code 2.1.354 session. After the first turn it called `$.command.run({ command: 'clear' })` and then `$.prompt.submit(...)`. The clear resolved, the session ended with reason `clear`, a new session id took over, the conversation went from two messages to one, and the prompt entered the new session.
+- **The call must come from outside the turn's own hooks.** The types say it rejects inside a hook the turn waits on. The spike used a short timer; a button's press handler is the likely place and was not tried.
+- **Not shown:** the desktop app, which draws the button, and a model's answer after the clear, because the throwaway session was not signed in.
+
+**Proposed, not built: "Clear and continue".** A button above the prompt, offered only when the working tree is clean and the last commit of `docs/HANDOFF.md` is on the current branch. On press it checks both again, runs `/clear`, then submits "read the handoff and continue". If either check fails or cannot be run, there is no button; if the clear is refused, nothing is submitted. It never runs by itself. It needs its own record, and its first criterion is a press in the desktop app.
+
 ## Alternatives rejected
 
 - **A link from the old folder to the repository.** No setting would change, but the path in the settings would hide where the mod really is. Right if other tools start to depend on the old path.
