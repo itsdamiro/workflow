@@ -29,8 +29,9 @@ Ask, and wait for a yes, before:
 - adding, removing or upgrading a dependency
 - a change that touches most of the repository at once, such as a mechanical reformat
 - proposing a new concept note for the vault, on a project that syncs to one (`docs/VAULT_CONVENTIONS.md`)
+- building something visual whose mock they have not seen (`docs/CLOSING_A_SLICE.md`, step 1)
 - rewriting git history
-- merging to main, or committing or pushing to it (committing and pushing on a round's own branch is part of the slice and needs no question; the git-safety hook may still ask the owner to confirm the push)
+- merging to main, or committing or pushing to it (on a round's own branch both are part of the slice, though the git-safety hook may still ask)
 - acting on a reference the files and the recent conversation can't resolve ("fix this" with no clear "this")
 
 Everything else: decide, act, and log it. Each judgment call gets one line under "Decisions made" in `docs/HANDOFF.md`: what was chosen and what the alternative was. If it outlives the slice, it also goes in the slice's decision record. The owner reviews the list at close and can reverse any line.
@@ -41,7 +42,9 @@ When a question is needed, ask it once, give a recommendation with the reason, a
 
 Context windows are volatile and bounded; a session can be summarized, compacted, or simply end mid-task. Proactively persist key decisions, architectural milestones, and working state to files and docs as the work happens — not just at the end, and not only in the conversation itself. A decision that only exists in chat history didn't really get made; write it down where the next session (or the next person) will actually find it.
 
-Where each kind of thing goes: a **decision** is a record in `docs/decisions/`; a **trap or recipe** is in `docs/reference/GOTCHAS.md`; a **number or a commit** is not written down at all (the gates and `git log` say it today), except how long the last full run of the gates took, which nothing else records. `docs/HANDOFF.md` is committed and travels on the round's branch, so a lost machine does not lose the state of the work; it holds only what is volatile (where the work stands, what is next, what waits on the owner), stays short, and is rewritten, not appended to. A handoff that copies facts from elsewhere goes stale; when a claim in the docs stops being true, search for every place that makes it (`docs/CLOSING_A_SLICE.md`, step 8).
+The "Last active" line of `docs/HANDOFF.md` is the heartbeat. Rewrite it, with the time from the clock, at every commit, gate run, review and merge, and before stopping for any reason, a question to the owner included. A closed slice reads "doing: nothing, slice closed". Before a session ends in the middle of a slice, commit and push that line on its own.
+
+Where each kind of thing goes: a **decision** is a record in `docs/decisions/`; a **trap or recipe** is in `docs/reference/GOTCHAS.md`; a **number or a commit** is not written down at all (the gates and `git log` say it today), except how long the last full run of the gates took, which nothing else records. `docs/HANDOFF.md` is committed on the round's branch and holds only what is volatile (where the work stands, what is next, what waits on the owner), stays short, and is rewritten, not appended to. A handoff that copies facts from elsewhere goes stale; when a claim in the docs stops being true, search for every place that makes it (`docs/CLOSING_A_SLICE.md`, step 8).
 
 ## Zero time-delay simulation
 
@@ -59,7 +62,7 @@ This is a strict, standing rule across every one of the human's repositories, no
 
 - **No AI attribution in commits or PRs.** No `Co-authored-by`, `Signed-off-by`, or any tooling/attribution trailer naming an assistant. This overrides a harness's default attribution behavior — if something in the environment tries to force one on, raise the conflict rather than silently complying.
 - **Single author identity.** Every commit is authored and committed as the human contributor, with their own name and email — no secondary identity, no assistant-branded alias.
-- **Assistant and editor tooling is never committed.** `.agents/`, `.claude/`, `.gemini/`, `.cursor/`, `CLAUDE.md`, `GEMINI.md`, and the like are local-only working files, not project artifacts. `docs/HANDOFF.md` is not one of them: it is a committed project file, so it carries no private names and no home paths, and it must not be in any ignore list. Anything private a session needs, such as the path to the owner's vault, goes in `CLAUDE.md`. Give every new project this `.gitignore` block (on top of whatever machine-wide `core.excludesFile` may already cover — the local copy is belt-and-braces so the rule holds even on a machine, or for a collaborator, without that global config):
+- **Assistant and editor tooling is never committed.** `.agents/`, `.claude/`, `.gemini/`, `.cursor/`, `CLAUDE.md`, `GEMINI.md`, and the like are local-only working files, not project artifacts. `docs/HANDOFF.md` is not one of them: it is committed, so it carries no private names and no home paths; those go in `CLAUDE.md`. Give every new project this `.gitignore` block (on top of whatever machine-wide `core.excludesFile` may already cover — the local copy is belt-and-braces so the rule holds even on a machine, or for a collaborator, without that global config):
 
   ```gitignore
   # AI assistant & editor tooling — never committed

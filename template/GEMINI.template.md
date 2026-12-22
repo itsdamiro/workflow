@@ -6,9 +6,9 @@ This file mirrors `CLAUDE.md` on purpose: both assistants work in this repo and 
 
 ## Start here
 
-1. Find the active branch, then read `docs/HANDOFF.md` on it: where the work stands and what is next. Run `git fetch --prune`; main's handoff names the branch (`git show origin/main:docs/HANDOFF.md`, "Active branch"), and `git branch -a --no-merged origin/main --list '*round/*'` shows one it missed.
+1. Run `git fetch --prune` and switch to the open round: `git branch -a --no-merged origin/main --list '*round/*'` lists it, and main's `docs/HANDOFF.md` names it. Then read `docs/HANDOFF.md` there, "Last active" first.
 2. Read `docs/COLLABORATION_STANDARDS.md` and `docs/CODE_QUALITY_STANDARDS.md`. They are binding, not background: candid over flattering, state written through to files, evidence before "done", no simulated delays, and a short list of decisions that wait for the owner ("When to ask", plus "Owner decides" below); everything else is decided and logged.
-3. Closing a slice of work follows `docs/CLOSING_A_SLICE.md`. How a piece of work moves from idea to main, and why each step exists: `docs/DEVELOPMENT_PROCESS.md`.
+3. Closing a slice of work follows `docs/CLOSING_A_SLICE.md`. The reasons, only when you need them: `docs/DEVELOPMENT_PROCESS.md`.
 
 ## Primary commands
 
@@ -20,6 +20,7 @@ This file mirrors `CLAUDE.md` on purpose: both assistants work in this repo and 
 - No `git checkout -- <file>`, `git restore`, `git reset --hard`, `git clean -f`: undo by copying a saved backup back.
 - Stage named files only; never `git add .` or a directory that holds generated output.
 - Commits carry no attribution trailer and one author identity. Work on the round's branch (`round/<n>` or `round/<name>`), never on main: committing and pushing there is part of each slice. Nothing reaches main without the owner's word.
+- Parallel slices: git worktrees of this repository, rebased onto the round's branch (`docs/reference/CODE_REVIEW_STANDARDS.md`, "Parallel slices"). No hand-written merge scripts; nothing kept only in a temp directory or outside the repository's worktrees.
 - Markdown prose is one paragraph or list item per line, never hard-wrapped (`scripts/md_wrap_check.py` is a gate).
 - [Add this project's own: data it must never touch, a name that must never be hard-coded, ...]
 
@@ -33,7 +34,6 @@ This file mirrors `CLAUDE.md` on purpose: both assistants work in this repo and 
 
 ## Contents of the rest
 
-- Vault for `/handoff`: `___` *(the path to the owner's vault; it goes here because this file is local-only and `docs/HANDOFF.md` is committed)*
-- Traps and recipes: `docs/reference/GOTCHAS.md`
+- Vault for `/handoff`: `___` *(a path; this file is local-only)*
+- Traps and recipes: `docs/reference/GOTCHAS.md`. Why the project exists: `docs/VISION.md` *(if there is one)*
 - Decisions: `docs/decisions/`
-- Why: `docs/VISION.md` *(if there is one)*

@@ -1,6 +1,6 @@
 # Code Review Standards
 
-> Read when the task changes or reviews code, or when the full gates are slow (last section). The always-read part is `docs/CODE_QUALITY_STANDARDS.md`; section numbers here are the old ones, so a citation such as "§5" still finds its text.
+> Read when the task changes or reviews code, when slices run in parallel, or when the full gates are slow (the last two sections). The always-read part is `docs/CODE_QUALITY_STANDARDS.md`; section numbers here are the old ones, so a citation such as "§5" still finds its text.
 
 ## 0. Code rules (the rest of §0 is in `CODE_QUALITY_STANDARDS.md`)
 
@@ -50,6 +50,18 @@ If someone asks "have we really checked everything," the honest answer names whi
 - Build the smallest, most accurate local type that reflects what the code actually does at runtime — including fields a third-party library mutates onto an object after the fact — rather than the broadest type that happens to compile.
 - After a typing pass, verify **both** the linter and the type checker. A change can be lint-clean and still fail type-checking, or vice versa; neither substitutes for the other.
 - When removing a cast or an `any`, re-derive the actually-correct type. Don't stop the moment the red squiggly disappears — a wrong-but-quiet type is worse than an honest, visible `any`.
+
+## Parallel slices
+
+One worktree and one branch per slice, for slices that do not touch the same files. Only the session on the round's branch edits `docs/HANDOFF.md`; its heartbeat names each open worktree and when that one last committed.
+
+```
+git worktree add ../<project>-<slice> -b slice/<slice> round/<n>   # a new worktree has no ignored files: copy CLAUDE.md and .claude/ into it
+# in the worktree: build, fast gates, review, commit; do not push slice/<slice>, since a rebase would then need a force-push
+git rebase round/<n>                       # in the worktree; settle conflicts here, then run the fast gates again
+git merge --ff-only slice/<slice>          # in the main checkout, on round/<n>; then push the round
+git worktree remove ../<project>-<slice> && git branch -d slice/<slice>
+```
 
 ## Making the full gates faster
 
