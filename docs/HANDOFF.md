@@ -10,27 +10,19 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 04:53; doing: nothing, slice closed: the button (ADR 028) is reviewed and fixed, not yet pressed in the app; next: step 1 below, the owner's walk.
-- **Active branch:** `round/clear-button` until it is merged, then none.
-- **Working on:** the **Clear and continue** button of the `ctx` mod, `adapters/claude/ctx` (ADR 028), and two fixes from the review of template version 22: `template/adopt.sh` and `docs/sop/handoff-full.md`. Both reviews are done. Done when the owner has pressed the button in the desktop app (BTN-1) and the round is merged.
-- **Full gates:** 45 to 70 s in one run, about 30 s with the three slow ones side by side; `close-slice-test` and `vault-sync-test` are the slowest (2026-12-23). The live mod loads from this checkout, so keep it on this branch while the button is tried. Try it in a new session: one opened before the review's fixes may run the older button.
+- **Last active:** 2026-12-23 05:01; doing: nothing, slice closed: the owner pressed the button in the desktop app, it worked, and `round/clear-button` is merged on their word; next: step 1 below.
+- **Active branch:** none; `round/clear-button` is merged to main.
+- **Working on:** nothing. The **Clear and continue** button of the `ctx` mod, `adapters/claude/ctx` (ADR 028), is the last round.
+- **Full gates:** 45 to 70 s in one run, about 30 s with the three slow ones side by side; `close-slice-test` and `vault-sync-test` are the slowest (2026-12-23). The live mod loads from this checkout, so a branch without that folder has no status line or button in new sessions.
 
 ## Next, in order
 
-1. The owner does "Your walk" and merges, or says what to change.
-2. After that merge, the owner types `/handoff full` on a new branch (`docs/sop/handoff-full.md`, "If the round is already merged"), which brings the card of ADR 028 into the vault. The cards up to ADR 027 are there.
-3. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
-
-## Your walk
-
-1. Open a new session in this folder → no button above the prompt. (BTN-3)
-2. Ask it to rewrite the "Last active" line of `docs/HANDOFF.md` and commit → "The handoff is committed." and **Clear and continue** appear above the prompt. (BTN-1)
-3. Create an empty file in the folder, then press the button → a message says it was not cleared, and the conversation is still there. Delete the file. (BTN-2)
-4. Send any short message, so that the button comes back, and press it → the conversation empties and the assistant reads the handoff, and no button is left. (BTN-1, BTN-3)
+1. The owner types `/handoff full` on a new branch (`docs/sop/handoff-full.md`, "If the round is already merged"), which brings the card of ADR 028 into the vault. The cards up to ADR 027 are there.
+2. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
 
 ## Waiting on the owner
 
-- ADR 028 is `proposed`: accept or change it after the walk. Recommendation: accept if the walk passes.
+- ADR 028 is still `proposed`: the press worked (BTN-1). The refusal after a file changed (BTN-2) and no button in a new session (BTN-3) are covered by the mod's tests; the owner did not say whether they tried them in the app. Recommendation: accept.
 - Whether the git-safety hook should let a plain push to a `round/...` branch through without a prompt. Recommendation: yes, for a push that names such a branch as its destination, as its own slice with tests; it loosens a safety hook, so it was left alone.
 - Whether ADR 005 and ADR 021 get a one-line amendment pointing at ADR 022 and 023, which replace their wording on commit, push and the two closes. Recommendation: yes.
 - Whether to trim repeated prose, from the over-engineering review of version 22: the steps of the full close are listed again in `docs/SPEC.md` §7 and both READMEs, the vault-path lookup is in both `/handoff` adapters and `docs/sop/handoff-gemini.md`, and `template/scripts/gates.conf.template` runs the unit and smoke tests twice in a full run. Recommendation: yes, as one small slice.
