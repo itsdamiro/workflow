@@ -10,29 +10,19 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 01:50; doing: nothing, slice closed; next: the owner's word on the push.
+- **Last active:** 2026-12-23 02:20; doing: nothing, round merged on the owner's word; next: the owner's answers below.
 - **Active branch:** `round/tiered-gates` until it is merged, then none.
-- **Working on:** template version 22: ADR 022 (tiered gates, a branch per round) and ADR 023 (light and full close, heartbeat, worktrees, criteria, walk list), with `docs/DEVELOPMENT_PROCESS.md`.
-- **Done when:** the owner has walked it, and the branch is pushed, green in CI and merged to main.
-- **Full gates:** about 45 s in one run, about 20 s with the three slow ones side by side; `vault-sync-test` is the slowest at 20 s (2026-12-23). CI has not run on this branch yet.
+- **Working on:** nothing. Template version 22 (ADR 022 and ADR 023, `docs/DEVELOPMENT_PROCESS.md`) is the last round.
+- **Full gates:** about 45 s in one run, about 20 s with the three slow ones side by side; `vault-sync-test` is the slowest at 20 s (2026-12-23). CI was green on the round before its merge.
 
 ## Next, in order
 
-1. On the owner's word: `git push -u origin round/tiered-gates`, and check that the CI run is green.
-2. The owner types `/handoff full`, walks the list below and merges with a merge commit. The vault gets the cards of ADR 022 and 023 at the first full close after that merge.
-3. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`. Otherwise this project is in maintenance.
-
-## Your walk
-
-1. Read `docs/DEVELOPMENT_PROCESS.md` from the top → every step has a short "Why", and nothing in it surprises you. (022, 023)
-2. Run `scripts/gates --fast` → 14 gates pass in a few seconds; then `scripts/gates nosuch` → it says no gate has that name and does not pass. (022)
-3. Open `docs/sop/handoff.md`, then step 1 of `docs/CLOSING_A_SLICE.md` → the light close fits on one screen, and the five lines on criteria say what you meant. (023)
-4. Run `template/adopt.sh <a project on 21> --check` → it lists what differs, and says what to do about the gates and the handoff; it changes nothing. (022)
-5. Open `template/docs/HANDOFF.template.md` → the heartbeat, "Next round" and "Your walk" are where you would look for them. (023)
+1. The owner types `/handoff full`: the vault then gets the cards of ADR 022 and 023, since the sync reads main.
+2. Bring each project from version 21 to 22 when the owner next works in it: `docs/sop/adopt-the-template.md`, "From version 21 to 22". Update `scripts/gates` first.
+3. Otherwise this project is in maintenance: open a session only if something breaks or a project adopts the template. New work starts on a new `round/<name>`.
 
 ## Waiting on the owner
 
-- The push of `round/tiered-gates`, then the walk and the merge. Recommendation: push, and merge once CI is green.
 - Whether the git-safety hook should let a push to a `round/...` branch through without a prompt. It asks on every push today, which stops an unattended slice at its last step. Recommendation: yes, for `round/...` only, as its own slice with tests; it loosens a safety hook, so it was left alone.
 - Whether ADR 005 and ADR 021 get a one-line amendment pointing at ADR 022 and 023, which replace their wording on commit, push and the two closes. Changing accepted records needs a yes. Recommendation: yes.
 
