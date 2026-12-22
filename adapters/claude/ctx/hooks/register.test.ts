@@ -105,3 +105,10 @@ test('no size yet adds nothing', async ($, on) => {
   const entered = await send(() => ({ window: 200000 }), $, on)
   expect(entered).toEqual([{ text: 'carry on', context: undefined }])
 })
+
+test('at red the line comes after what the prompt already carried', async ($, on) => {
+  const entered = await send(() => ({ tokens: 200000, window: 1000000 }), $, on)
+  await ($ as any).prompt.submit({ text: 'with a note', context: ['a note'] })
+  expect(entered[1]!.context!.length).toBe(2)
+  expect(entered[1]!.context![0]).toBe('a note')
+})
