@@ -25,3 +25,4 @@ Lightweight records for anything durable. Format: `TEMPLATE.md`. Standard: `docs
 | [019](019-gates-in-ci-cloud-and-routines-deferred.md) | Gates run in CI for every project; cloud sessions and routines wait for a job that needs them | Accepted |
 | [020](020-the-close-commits-the-vaults-generated-notes.md) | The close commits the vault's generated notes by path, and pushes the vault beside the project | Accepted |
 | [021](021-ask-only-for-listed-decisions.md) | The assistant asks only for decisions on a short list, and logs the rest for review at the close | Accepted |
+| [022](022-tiered-gates-and-a-branch-per-round.md) | Gates have a fast tier for each slice, and each round of work has its own pushed branch | Accepted |
