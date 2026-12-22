@@ -11,8 +11,6 @@ tags: [type/decision, status/proposed, project/workflow, topic/cost, topic/obser
 
 # 027 — The context-size mod lives in this repository, and at the hard limit it tells the assistant too
 
-> **In plain words.** The small light that shows how long a session has grown is now kept with the rest of the workflow, so it cannot be lost with one folder. Its yellow message says to close after the current step of work. When it turns red, the assistant is told as well, and asked to finish up, hand over and say that a fresh session is due.
-
 > **Summary.** The `ctx` status-line mod moves from an unversioned folder to `adapters/claude/ctx`, which becomes its only copy. Yellow (150k) reads "close after this slice"; red (200k) stays "clear now" and also adds one line for the assistant to each prompt. It never blocks a prompt. The cost is that the live mod follows whatever branch this checkout is on.
 
 ## Context
@@ -20,7 +18,6 @@ tags: [type/decision, status/proposed, project/workflow, topic/cost, topic/obser
 - The mod existed only in the owner's Claude configuration folder, outside git, with no remote. All four of its files were read before the copy: nothing private is in them.
 - ADR 001 (amendment of 2026-10-20) removed the session guard and noted that nothing reminds the owner to close at a threshold. The mod shows the size to the owner and says nothing to the assistant.
 - "Clear soon" does not say when. The limits in `docs/sop/start-a-fresh-session.md` are meant to be acted on at the end of a slice, not halfway through an edit.
-- ADR 026, on the unmerged branch `round/plain-words`, adds a settings hook with the same purpose, from 150k. It is not installed yet. Numbers 024 to 026 are taken by that branch, so this record is 027.
 - A mod can attach text to a prompt that the assistant reads: a `prompt.submit` hook passes it on as `context` (the types of Claude Code 2.1.354).
 
 ## Decision
@@ -42,7 +39,6 @@ The criteria:
 - Easier: the mod has history, a remote and tests beside it.
 - Harder: the live mod is whatever this checkout holds. On a branch without the folder, a new session has no status line, so the checkout stays on this round's branch until the merge.
 - Harder: the mod's tests need the `claude` program, which the CI runner does not have. They are run by hand and are not a line in `scripts/gates.conf`, because a gate that skips itself where the program is missing cannot fail there.
-- Open: if ADR 026's hook is installed as well, the assistant gets two lines at red. One of them should go before both are live.
 
 ## What the spike found (2026-12-23)
 
