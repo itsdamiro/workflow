@@ -10,36 +10,38 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 05:39; doing: nothing, slice closed: the owner approved the merge of `round/hook-ampersand` on 2026-12-23; next: step 1 below.
-- **Active branch:** none once `round/hook-ampersand` is merged; the next work starts a new `round/<name>` from main.
-- **Working on:** nothing. The last round, `round/hook-ampersand`, holds two slices. The git-safety hook reads a command that follows a lone `&`. ADR 005 and ADR 021 each have one line at the top that points to ADR 022 and 023. The template stays on version 23: projects use the hook through a link and copy neither change.
-- **Full gates:** all 17 pass (2026-12-23): about 65 s in one run, 38 s with `vault-sync-test`, `stats-line-test` and `close-slice-test` each started beside `scripts/gates --fast`. The live hook and the live mod load from this checkout, so whatever branch it is on is the one in use.
+- **Last active:** 2026-12-23 05:52; doing: nothing, slice closed: the full close of `round/quiet-push` and `round/hook-ampersand` is done (its stats row and cards are committed in the vault), and the fix it led to is on `round/hook-redirections`; next: step 1 below.
+- **Active branch:** `round/hook-redirections` until it is merged, then none; the next work starts a new `round/<name>` from main.
+- **Working on:** nothing. `round/hook-redirections` holds one slice. The git-safety hook now also reads a git command that has a redirection in front of it or touching one of its words, and one inside an `if` or a loop. The template stays on version 23, because projects use the hook through a link.
+- **Full gates:** every one passes (2026-12-23): 30 to 50 s with `vault-sync-test`, `stats-line-test` and `close-slice-test` each started beside `scripts/gates --fast`. The live hook and the live mod load from this checkout, so whatever branch it is on is the one in use.
 
 ## Next, in order
 
-1. If `git branch -a --no-merged origin/main --list '*round/*'` still lists `round/hook-ampersand`, finish its merge: a merge commit, push main, delete the branch. The owner said yes on 2026-12-23.
-2. The full close (`/handoff full`: the vault sync, the stats row, the pattern scan) has not run for `round/quiet-push` or `round/hook-ampersand`. The owner starts it; `docs/sop/handoff-full.md` says how it goes before and after a merge.
-3. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
+1. The owner tries the list below and says whether to merge `round/hook-redirections`. On a yes: a merge commit to main, push main, delete the branch. Done when `git branch -a --no-merged origin/main --list '*round/*'` lists nothing. The branch gets its stats row at the next full close, which reads everything since the last row.
+2. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Your walk
 
-Merged before the walk, on the owner's word; these can still be tried.
+Ask the assistant, in a session in this repo, to run the command of each RED, LOOP and AMP line. None of those can change or send anything.
 
-- AMP-1: ask the assistant to run `true & git push --dry-run origin main`, which sends nothing. Expect a question that says to confirm the push; answer no. Before this round it ran without one.
-- AMP-2: ask it to run `true & git -C /nonexistent reset --hard`, which can change nothing. Expect it to be blocked with "discards uncommitted work".
-- PTR-1: open ADR 005 and ADR 021. Expect a line under the title that links to ADR 022 and 023, with the rest of the text as it was.
-- PUSH-1, from the round before: a push of a round's branch (`git push -u origin round/<name>`) brings no question from the git-safety hook; Claude Code's own permission settings may still ask.
+- RED-1: `git -C /nonexistent reset --hard>/dev/null`. Expect it to be blocked with "discards uncommitted work". Before this round it ran.
+- LOOP-1: `for f in a; do git -C /nonexistent reset --hard; done`. Expect the same block. Before this round it ran.
+- LOOP-2: `if true; then git push --dry-run origin main; fi`. Expect a question that says to confirm the push; answer no. Before this round it ran without one.
+- AMP-1, on main already: `true & git push --dry-run origin main`. Expect the same question; answer no.
+- AMP-2, on main already: `true & git -C /nonexistent reset --hard`. Expect the block.
+- PUSH-1, on main already, nothing to run: the next time the assistant pushes a round's branch as part of a slice, the push (`git push -u origin round/<name>`) brings no question from the git-safety hook; Claude Code's own permission settings may still ask.
+- PTR-1, on main already, to read yourself: open ADR 005 and ADR 021. Expect a line under the title that links to ADR 022 and 023.
 
 ## Waiting on the owner
 
-- Nothing.
+- The merge of `round/hook-redirections`. Recommendation: yes, once RED-1 and LOOP-1 are blocked and LOOP-2 asks.
 
 ## Decisions made
 
-- The hook reads each command twice, without and with a cut at a lone `&`. The alternative was one reading that tells a redirection (`2>&1`) from the end of a command; the review found commands that were blocked before and got through it.
-- `git push origin round/<name> &` still asks. The alternative was to let it through; ADR 029 lists one plain shape, and the extra word is not in it.
-- The hook fix has no decision record: it closes a gap in a rule that already stands, and the reason is in the code and in `docs/reference/GOTCHAS.md`. The alternative was an ADR 030.
-- The pointer lines are prose under the title, as in ADR 013, and the status stays `accepted`, because only parts were replaced.
+- The hook reads each command a third time, with its redirections taken out. The alternative was to take them out of the two readings it already had; an added reading can only make the hook stricter, so a push with a redirection still asks, as ADR 029 says.
+- The hook still reads the body of a heredoc as commands, now also a line that starts with `if` or a loop word, and the words after a `>` quote mark and the word that follows it, so a text that quotes a forbidden command can be blocked. The alternative was to skip heredoc bodies, but some are run by a shell; `docs/reference/GOTCHAS.md` says how to write such a text.
+- A `case` branch, and the body of a function on the line that opens it, stay unread; the hook's header and `docs/reference/GOTCHAS.md` say so. The alternative was to read them too, which needs more shell grammar than a guard against accidents earns.
+- The fix has no decision record, because it closes a gap in a rule that already stands. The alternative was an ADR 030.
 
 ## How to pick this up cold
 
