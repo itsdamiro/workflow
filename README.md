@@ -73,7 +73,7 @@ Adds one row to `<vault>/Projects/<name>/<name> - Stats.md`: the day, the commit
 ### Show the context size (Claude Code)
 
 ```bash
-claude plugin test adapters/claude/ctx   # the mod's tests; they need the claude program, so they are not a gate
+scripts/gates mod-test   # the mod's tests; they need the claude program, on the PATH or in the desktop app
 ```
 
 A mod for the status line: green, yellow ("close after this slice") from 150k tokens, red ("clear now") from 200k, when it also tells the assistant to close. To load it, name the `adapters/claude/ctx` folder of the live copy (`../workflow-live`, a worktree that stays on main) by its absolute path in `CLAUDE_CODE_PLUGIN_DIRS`, in the `env` block of the Claude Code user settings, and open a new session. To try a change before its merge, start one session with the variable set to this checkout's folder. See ADR 027 and ADR 030.

@@ -16,4 +16,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      # This repository only (ADR 031): the mod-test gate runs the mod's tests with the claude program. Raise the version by hand.
+      - run: npm install --global @anthropic-ai/claude-code@2.1.355
       - run: scripts/gates
