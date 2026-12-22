@@ -11,6 +11,8 @@ tags: [type/decision, status/accepted, project/workflow, topic/vault, topic/patt
 
 # 005 — One `/handoff` procedure closes a slice
 
+> **Partly replaced on 2026-12-23** by [022](022-tiered-gates-and-a-branch-per-round.md) (committing and pushing a round's branch needs no go-ahead) and [023](023-light-slices-and-a-full-close-at-the-walk.md) (what the light and the full close do, and when each runs); this record stays as written.
+
 > **Summary.** A single procedure commits and pushes the slice, runs the vault sync, the stats line and the lint as one script, scans the diff for patterns, drafts the handoff and reports what needs the owner. It has two modes: `/handoff`, the light close, and `/handoff full`, which adds the two reviews of the diff and a fresh-reader test of the handoff.
 
 ## Context
