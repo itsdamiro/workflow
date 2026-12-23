@@ -10,26 +10,26 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 18:43; doing: the logos move to a widget, decided and not yet built; next: step 1 below.
-- **Active branch:** `round/server-toggles`, cut from main, pushed. Two slices, the buttons and the template's line about them, ADR 033 (proposed), criteria SRV-1 to SRV-6.
-- **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in the row above the prompt, and a press starts or stops it.
+- **Last active:** 2026-12-23 18:54; doing: nothing, slice closed; next: the owner's walk, step 1 below.
+- **Active branch:** `round/server-toggles`, cut from main, pushed. Three slices: the buttons, the template's line about them, and their move to a widget. ADR 033 (proposed), criteria SRV-1 to SRV-6.
+- **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in a small widget at the edge of the chat, and a press starts or stops it. `/servers` brings back a widget the owner closed.
 - **The live copy:** the hook, the skills, the `ctx` mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). For the walk, the `servers` mod loads from this checkout, so keep it on the round's branch until the merge. The settings backup from before that is `settings.json.bak-1798020701`, beside the user settings.
-- **Full gates:** all pass on the last code commit. `scripts/gates` runs them one after another, about two minutes; started side by side by name, about 40 s.
+- **Full gates:** all pass on the last code commit, started side by side by name: about 80 s, the longest gate. One after another they take longer.
+- **Not checked by the assistant:** the finished widget has not been seen in the desktop app. Its tests pass, and `/servers` answers in a real session without a screen, with a list and without one.
 
 ## Next, in order
 
-1. **Move the logos from the row to a widget.** The row takes too much space (the owner), and a mod has no place in the top bar. The owner tried a pane opened with `placement: 'widget'`, with pretend servers, and said it works. The trial, `servers-widget-trial` in the `dev-mods` folder of Claude's config, has the size the owner approved: 14 px logos and the `xs` gap. It is the mock, so build it in `adapters/claude/servers`: open the widget only when the project lists servers, drop the `AbovePrompt` row, keep the reason beside an error and the arrow. Settle what brings the widget back once the owner closes it. Amend ADR 033 (decision 3, SRV-1) and its tests, the README and the SPEC line. The app draws the box's frame and picks its edge; a mod cannot. Delete the trial after.
-2. The owner's walk, below, once the place is settled.
-3. After the walk: `/handoff full`, then the merge on the owner's word. After it, move the live copy and change the `servers` path in `CLAUDE_CODE_PLUGIN_DIRS` to the one there (`README.md`, "Switch a project's servers on and off").
-4. Bring each project from its template version to 24 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
+1. The owner's walk, below, in a new session.
+2. After the walk: `/handoff full`, then the merge on the owner's word. After it, move the live copy and change the `servers` path in `CLAUDE_CODE_PLUGIN_DIRS` to the one there (`README.md`, "Switch a project's servers on and off").
+3. Bring each project from its template version to 24 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Your walk
 
-In a new session in a project that has a `.claude/servers.json`. The first project has one, with its web app and its Slack server. The owner has seen the row in the dark theme: both logos show, the web app bright and Slack grey.
+In a new session in a project that has a `.claude/servers.json`. The first project has one, with its web app and its Slack server. The owner has seen the logos in the dark theme, in the old row, and a trial widget with pretend servers.
 
-- SRV-1: the logos read well in the light theme too.
+- SRV-1: the widget opens by itself, small, with both logos, and nothing is above the prompt; the logos read well in the light theme too. Close the widget: it stays closed. Type `/servers`: it is back.
 - SRV-2: press the grey Slack logo; it turns bright. This connects the real bot. Press again; it goes grey.
-- SRV-3: switch Slack off in that project's settings and press its logo; it goes faint with the reason beside it.
+- SRV-3: switch Slack off in that project's settings and press its logo; it goes faint with the reason beside it, and the reason still reads in so small a box.
 - SRV-4: with the web app started in a terminal, press its logo; it asks first, and "Keep it" leaves it running.
 - SRV-5: start Slack from its logo, then `/clear`; the logo is back within ten seconds, still bright.
 - SRV-6: press the arrow beside the web logo; the browser opens the app.
@@ -37,12 +37,15 @@ In a new session in a project that has a `.claude/servers.json`. The first proje
 
 ## Waiting on the owner
 
-- Nothing until step 1 is built; then the walk above.
+- The walk above.
 
 ## Decisions made
 
 - Three greys and no coloured dots (the owner). An error keeps a few words of its reason, because faint and grey are close. Stop means Ctrl-C first, and only a server started from the button is ever killed outright. The Vite logo stands for the first project's web app, whose interface is built with Vite, though the button runs the finished app.
 - The new-project template (version 24) tells the assistant to write the server list once a server runs, with the command that worked. The alternative, a script that guesses it from the project's files, stays rejected (ADR 033).
+- A widget the owner closes stays closed for that session, `/clear` included, until `/servers`. The alternative was to open it again after `/clear` or at the next look, which overrules the owner.
+- In a terminal, which has no widgets, the same pane takes a pane's ordinary place. The alternative, keeping the old row there, is a second drawing for a place the owner does not work in.
+- The trial mod is in the Trash, not deleted for good.
 - Declined from the second review: rewriting a look and its merge as one step (the row could flicker), and folding a small function into the drawing (no gain).
 
 ## How to pick this up cold
