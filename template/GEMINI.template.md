@@ -14,6 +14,7 @@ This file mirrors `CLAUDE.md` on purpose: both assistants work in this repo and 
 
 - Each slice: `scripts/gates --fast`, plus the tests of what it touched. Before the owner's walk and before a merge: `scripts/gates`, every gate (the list is `scripts/gates.conf`)
 - Tests: `___`   Lint: `___`   Typecheck: `___`   Build: `___`   Run locally: `___`
+- Servers: once a server of this project runs (a web app, a bot), list it in `.claude/servers.json` with the command that worked, without being asked, and keep it in step when the command or port changes: `[{ "name": "Web app", "logo": "vite", "command": ["npm", "run", "dev"], "port": 5173 }]`. `logo` is `nextjs`, `vite`, `slack` or any other word for a plain icon; leave out `port` if it has none; add `cwd` if it starts in a subfolder. The owner's on/off buttons read this file; it is local-only.
 
 ## Never-break rules (enforced by Claude Code hooks where there is one; Gemini holds to them by itself)
 

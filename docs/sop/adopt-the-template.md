@@ -13,7 +13,7 @@ For any assistant, with the owner. Works for a new project and for one moving on
 
 1. Create the repository (`git init -b main`) or open the existing one.
 2. `template/adopt.sh <path-to-project> --name "<Project Name>"` (add `--gemini` for a `GEMINI.md`). It creates what is missing, never overwrites, adds the ignore block for assistant files, and installs a `commit-msg` git hook that refuses an attribution trailer (an existing hook is reported, never replaced).
-3. Fill the blanks in the contents page and `scripts/gates.conf`; run `scripts/gates` until it shows what you expect. A gate that cannot fail is not a gate. Mark the quick ones `fast` and name a smoke set (`docs/CLOSING_A_SLICE.md`, "The two tiers").
+3. Fill the blanks in the contents page and `scripts/gates.conf`; run `scripts/gates` until it shows what you expect. A gate that cannot fail is not a gate. Mark the quick ones `fast` and name a smoke set (`docs/CLOSING_A_SLICE.md`, "The two tiers"). If the project already has a server, write `.claude/servers.json` now, as the "Servers" line of the contents page says (ADR 033); a new project gets it with its first server.
 4. List generated-output folders in `.claude/git-safety.deny-add`.
 5. Write `docs/HANDOFF.md`, then run `docs/sop/check-a-handoff.md` on it. Then commit it; the vault's path goes in the contents page, not here.
 6. Add the section of `template/CONTRIBUTING.snippet.md` to the project's `CONTRIBUTING.md`, with the owner's own identity.
@@ -35,3 +35,5 @@ Keep the old file until the new handoff passes its check. Order: hooks and gates
 4. Add "Branching" from `template/CONTRIBUTING.snippet.md` to the project's `CONTRIBUTING.md`, and start the next work on `round/<n>`.
 
 **From version 22 to 23:** merge `docs/CLOSING_A_SLICE.md`, whose step 9 now names the push command the git-safety hook lets through (ADR 029). In `scripts/gates.conf`, if a full gate runs the tests of a fast one again, leave those out of it: `--ignore=<folder>` for pytest, `--grep-invert @smoke` for Playwright.
+
+**From version 23 to 24:** copy the "Servers" line from `template/CLAUDE.template.md` into the contents page, under "Primary commands", and write `.claude/servers.json` if the project has a server (ADR 033). `--check` cannot tell you this, because a filled-in contents page always differs.
