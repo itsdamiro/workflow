@@ -9,11 +9,13 @@ const list = atom({ plugin: 'servers', key: 'list' } as const, [])
 const PANE = 'servers'
 const COMMAND = 'servers'
 const LOOK_EVERY_MS = 10000
+const ON_SCREEN_AFTER_MS = 3000 // from the first message until the app surely shows the conversation
 const STOP = 'Stop it'
 
 const busy = new Set<string>() // the servers whose press is being carried out
 let presses = 0 // presses begun and ended, so a look can tell that its answer is out of date
 let isListed = false // kept here too, as a cleared session may forget its state
+let isOnScreen = false // the app starts a session behind its start screen, which uses up the request for a widget and draws none
 let isOffered = false // the widget is opened once: if it is gone after that, the owner closed it, and only /servers brings it back
 
 // Everything is done by servers.py; each of its commands answers with the state of every server.
@@ -28,7 +30,7 @@ const replace = ($: EngineInterface, server: Server) =>
   update($, list, servers => servers.map(s => (s.name === server.name ? server : s)))
 
 async function place($: EngineInterface) {
-  if (isListed === isOffered) return
+  if (isListed === isOffered || (isListed && !isOnScreen)) return
   isOffered = isListed // before the wait below, in which another look may find the list changed
   if (isListed) await $.ui.open({ id: PANE, title: 'Servers', placement: 'widget' })
   else await $.ui.close({ id: PANE })
@@ -93,9 +95,22 @@ export const register: Register = on => {
     return next(e)
   })
 
+  on('prompt.submit', ($, e, next) => {
+    if (!isOnScreen) {
+      $.clock.after(ON_SCREEN_AFTER_MS, async () => {
+        isOnScreen = true
+        await look($)
+      })
+    }
+    return next(e)
+  })
+
   // Also what finds a list written during the session, and what draws the buttons again after a /clear.
   on('turn.complete', ($, e, next) => {
-    if (!e.agentId) void look($)
+    if (!e.agentId) {
+      isOnScreen = true
+      void look($)
+    }
     return next(e)
   })
 
@@ -103,6 +118,7 @@ export const register: Register = on => {
     try {
       await refresh($)
       if (isListed) await $.ui.close({ id: PANE }) // the app gives a widget only to a pane it does not list yet, else a tab
+      isOnScreen = true
       isOffered = false
       await place($)
     } catch (error) {

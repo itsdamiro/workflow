@@ -5,7 +5,7 @@ type Row = { name: string; logo: string; port: number | null; state: string; own
 const web = (change: Partial<Row> = {}): Row => ({ name: 'Web app', logo: 'vite', port: 8000, state: 'off', own: false, reason: '', ...change })
 const bot = (change: Partial<Row> = {}): Row => ({ name: 'Slack', logo: 'slack', port: null, state: 'off', own: false, reason: '', ...change })
 
-async function open($: any, on: any, rows: Row[], options: { surface?: string; answer?: string; isNameTaken?: boolean } = {}) {
+async function open($: any, on: any, rows: Row[], options: { surface?: string; answer?: string; isNameTaken?: boolean; isNew?: boolean } = {}) {
   const world = { rows, calls: [] as string[], looks: 0, asked: 0, toasts: [] as string[], opened: [] as unknown[], isOpen: false, seat: '', closed: 0, error: '', duringOpen: async () => {}, during: async () => {}, duringLook: async () => {} }
   const clock = mock.clock(on)
   on('session.root', () => ({ value: '/project' }))
@@ -50,7 +50,8 @@ async function open($: any, on: any, rows: Row[], options: { surface?: string; a
     const answer = { stdout: JSON.stringify(args[0] === 'status' ? rows : world.rows), stderr: world.error, isStdoutTruncated: false, isStderrTruncated: false }
     return { value: { ...answer, exitCode: world.error ? 1 : 0 } }
   })
-  await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' })
+  on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
+  if (!options.isNew) await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' })
   await clock.advance(0)
   const widget = await $.ui.mount({
     plugin: 'servers', surface: options.surface ?? 'desktop', component: 'Pane', requestId: 'servers',
@@ -78,6 +79,19 @@ test('no list, no widget', async ($, on) => {
 test('a list opens one widget, and an open one is left alone', async ($, on) => {
   const { widget, world, look } = await open($, on, [web()])
   await look()
+  expect(world.opened).toEqual([['servers', 'widget']])
+  await widget.unmount()
+})
+
+test('the widget waits for the first message, as the start screen would use up the request', async ($, on) => {
+  const { widget, world, clock } = await open($, on, [web()], { isNew: true })
+  await $.session.start({ cwd: '/project', source: 'startup' })
+  await clock.advance(20000)
+  expect(world.opened).toEqual([])
+  await ($ as any).prompt.submit({ text: 'hello' })
+  await clock.advance(2999)
+  expect(world.opened).toEqual([])
+  await clock.advance(1)
   expect(world.opened).toEqual([['servers', 'widget']])
   await widget.unmount()
 })

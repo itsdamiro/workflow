@@ -61,7 +61,8 @@
 ### A mod's widget opens as a full tab in the desktop app
 - **Symptom:** a pane opened with `placement: 'widget'` appears as a tab beside the chat.
 - **Cause:** the app honours `widget` only for a pane id it does not list yet in that session. Opening an id that is still listed, even one nobody can see, gives the ordinary tab. Read in the code of app version 19.39161 and seen on 2026-12-23.
-- **Do this:** `$.ui.close({ id })` first, then open it.
+- **The usual way to get there:** opening it at `session.start`. The app starts a session behind its start screen, which draws no widgets and uses up the request, so the pane shows up later as a tab.
+- **Do this:** open it for the first time a few seconds after the first `prompt.submit`. To bring one back, `$.ui.close({ id })` first, then open it.
 
 ## 2. Recipes
 
