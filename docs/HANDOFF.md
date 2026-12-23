@@ -10,7 +10,7 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 19:35; doing: the walk's first finding, the widget that did not show; next: the owner checks it again, step 1 below.
+- **Last active:** 2026-12-23 19:38; doing: nothing, the fix for the walk's first finding is pushed; next: the owner checks it, step 1 below.
 - **Active branch:** `round/server-toggles`, cut from main, pushed. Three slices: the buttons, the template's line about them, and their move to a widget. ADR 033 (proposed), criteria SRV-1 to SRV-6.
 - **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in a small widget at the edge of the chat, and a press starts or stops it. `/servers` brings back a widget the owner closed.
 - **The live copy:** the hook, the skills, the `ctx` mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). For the walk, the `servers` mod loads from this checkout, so keep it on the round's branch until the merge. The settings backup from before that is `settings.json.bak-1798020701`, beside the user settings.
@@ -18,15 +18,15 @@ Terms:
 
 ## Next, in order
 
-1. The owner's walk, below, in a new session. First finding (SRV-1): in a new session the widget did not show, and `/servers` opened a tab. The tab is fixed (`/servers` closes the pane first), not yet seen in the app. Why it did not show by itself is not known: the mod had read the list. If it happens again, start at `$.ui.open`'s answer, which the mod ignores. The fix still needs its code review, and the full gates before the merge.
-2. After the walk: `/handoff full`, then the merge on the owner's word. After it, move the live copy and change the `servers` path in `CLAUDE_CODE_PLUGIN_DIRS` to the one there (`README.md`, "Switch a project's servers on and off").
+1. The owner's walk, below, in a new session. First finding (SRV-1): the servers came as a tab, and the owner wants them in the chat itself. Cause, read in the app's code: the mod asked at session start, behind the start screen, which uses up a request for a widget. Now it asks three seconds after the first message, and `/servers` closes the pane before opening it. Tests pass; not yet seen in the app. If it is still a tab, read `docs/reference/GOTCHAS.md`, "A mod's widget opens as a full tab".
+2. `/code-review` of the two fixes (`git diff 4924a91 -- adapters/claude/servers`), not yet done, then the full gates. After the walk: `/handoff full`, then the merge on the owner's word. After it, move the live copy and change the `servers` path in `CLAUDE_CODE_PLUGIN_DIRS` to the one there (`README.md`, "Switch a project's servers on and off").
 3. Bring each project from its template version to 24 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Your walk
 
 In a new session in a project that has a `.claude/servers.json`. The first project has one, with its web app and its Slack server. The owner has seen the logos in the dark theme, in the old row, and a trial widget with pretend servers.
 
-- SRV-1: the widget opens by itself, small, with both logos, and nothing is above the prompt; the logos read well in the light theme too. Close the widget: it stays closed. Type `/servers`: it is back.
+- SRV-1: a few seconds after the first message the widget opens by itself, small, with both logos, and nothing is above the prompt; the logos read well in the light theme too. Close the widget: it stays closed. Type `/servers`: it is back.
 - SRV-2: press the grey Slack logo; it turns bright. This connects the real bot. Press again; it goes grey.
 - SRV-3: switch Slack off in that project's settings and press its logo; it goes faint with the reason beside it, and the reason still reads in so small a box.
 - SRV-4: if the web app was started from its logo, press it to stop it, then start it in a terminal. Press its logo; it asks first, and "Keep it" leaves it running.
