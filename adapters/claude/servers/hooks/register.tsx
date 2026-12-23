@@ -6,12 +6,15 @@ import { logo } from './logos'
 
 const list = atom({ plugin: 'servers', key: 'list' } as const, [])
 
+const PANE = 'servers'
+const COMMAND = 'servers'
 const LOOK_EVERY_MS = 10000
 const STOP = 'Stop it'
 
 const busy = new Set<string>() // the servers whose press is being carried out
 let presses = 0 // presses begun and ended, so a look can tell that its answer is out of date
 let isListed = false // kept here too, as a cleared session may forget its state
+let isOffered = false // the widget is opened once: if it is gone after that, the owner closed it, and only /servers brings it back
 
 // Everything is done by servers.py; each of its commands answers with the state of every server.
 async function run($: EngineInterface, args: string[]): Promise<Server[]> {
@@ -24,18 +27,27 @@ async function run($: EngineInterface, args: string[]): Promise<Server[]> {
 const replace = ($: EngineInterface, server: Server) =>
   update($, list, servers => servers.map(s => (s.name === server.name ? server : s)))
 
-// A look that fails leaves the buttons as they were; a press says what is wrong.
-async function look($: EngineInterface) {
+async function place($: EngineInterface) {
+  if (isListed === isOffered) return
+  isOffered = isListed // before the wait below, in which another look may find the list changed
+  if (isListed) await $.ui.open({ id: PANE, title: 'Servers', placement: 'widget' })
+  else await $.ui.close({ id: PANE })
+}
+
+async function refresh($: EngineInterface) {
   const before = presses
-  try {
-    const found = await run($, ['status'])
-    if (presses !== before) return
-    isListed = found.length > 0
+  const found = await run($, ['status'])
+  isListed = found.length > 0
+  if (presses === before) {
     const shown = await read($, list)
     const servers = found.map(server => (busy.has(server.name) && shown.find(s => s.name === server.name)) || server)
     if (JSON.stringify(shown) !== JSON.stringify(servers)) await update($, list, () => servers)
-  } catch {}
+  }
+  await place($)
 }
+
+// A look that fails leaves the buttons as they were; a press or /servers says what is wrong.
+const look = ($: EngineInterface) => refresh($).catch(() => {})
 
 const complain = ($: EngineInterface, server: Server, error: unknown) =>
   $.ui.toast(`${server.name}: ${error instanceof Error ? error.message : error}`)
@@ -77,6 +89,7 @@ export const register: Register = on => {
       if (isListed) await look($)
     })
     void look($)
+    await $.command.register({ name: COMMAND, description: "Show the project's servers in their widget", immediate: true })
     return next(e)
   })
 
@@ -86,20 +99,30 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+  on('command.run', { command: COMMAND }, async $ => {
+    try {
+      await refresh($)
+      isOffered = false
+      await place($)
+    } catch (error) {
+      return { text: `The servers could not be read: ${error instanceof Error ? error.message : error}` }
+    }
+    return { text: isListed ? 'The servers are in their widget.' : 'This project lists no servers in .claude/servers.json.' }
+  })
+
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const servers = await read($, list)
-    if (e.props.hasSurvey || !servers.length) return next(e)
     const { Box, Button, Text } = $.ui.resolve(e)
     const Svg = e.surface === 'terminal' ? null : $.ui.resolve(e).Svg
     return (
-      <Box justifyContent="flex-end" alignItems="center" gap="md" width="100%">
+      <Box alignItems="center" gap="xs">
         {servers.map(server => {
           const label = `${server.name}: ${server.state}`
           const words = server.state === 'error' ? server.reason : server.state.endsWith('ing') ? `${server.state}…` : ''
           return (
             <Box key={`${server.name}-row`} alignItems="center" gap="xs">
               <Button key={server.name} plain label={label} onPress={() => press($, server)}>
-                {Svg ? <Svg source={logo(server.logo, server.state)} alt={label} width={18} height={18} /> : label}
+                {Svg ? <Svg source={logo(server.logo, server.state)} alt={label} width={14} height={14} /> : label}
               </Button>
               {words && <Text dimColor>{words}</Text>}
               {server.state === 'on' && server.port && (

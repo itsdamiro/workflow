@@ -33,4 +33,4 @@ Lightweight records for anything durable. Format: `TEMPLATE.md`. Standard: `docs
 | [030](030-the-live-copy-is-a-worktree-on-main.md) | The hook, the skills and the mod in use load from a second checkout that stays on main | Accepted |
 | [031](031-the-mods-tests-are-a-gate.md) | The mod's tests are a gate, and CI installs the program they need | Accepted |
 | [032](032-the-stats-row-shows-round-time-and-rework.md) | The stats row shows how long a round took and what changed after the walk's handoff | Accepted |
-| [033](033-server-toggles-above-the-prompt.md) | A project's servers are switched on and off by their logos above the prompt | Proposed |
+| [033](033-server-toggles-in-a-widget.md) | A project's servers are switched on and off by their logos in a small widget | Proposed |

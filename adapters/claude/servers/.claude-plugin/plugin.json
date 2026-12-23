@@ -1,6 +1,6 @@
 {
   "name": "servers",
   "version": "0.1.0",
-  "description": "Shows a logo above the prompt for each server the project lists in .claude/servers.json, and starts or stops it with a press.",
+  "description": "Shows a small widget with a logo for each server the project lists in .claude/servers.json, and starts or stops it with a press.",
   "types": "./types/index.d.ts"
 }
