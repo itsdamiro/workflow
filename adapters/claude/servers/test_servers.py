@@ -183,6 +183,18 @@ class Servers(unittest.TestCase):
         row = self.run_it("start", "Bot")["Bot"]
         self.assertEqual((row["state"], row["reason"]), ("error", "No such file or directory: ./gone"))
 
+    def test_a_folder_that_is_not_there(self):
+        self.servers[1]["cwd"] = "gone"
+        self.save()
+        row = self.run_it("start", "Bot")["Bot"]
+        self.assertEqual((row["state"], row["reason"]), ("error", "no such folder: gone"))
+
+    def test_a_command_with_an_accent_started_by_hand_shows(self):
+        self.servers[1]["command"] = ["./bot", "café"]
+        self.save()
+        self.by_hand("./bot", "café")
+        self.wait_for(lambda: self.run_it("status")["Bot"]["state"] == "on")
+
     def test_a_port_taken_by_another_folder(self):
         with tempfile.TemporaryDirectory() as other:
             self.by_hand(sys.executable, "-c", WEB, str(self.port), cwd=other)

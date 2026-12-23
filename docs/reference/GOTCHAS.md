@@ -47,7 +47,7 @@
 ### The same process has two start times
 - **Symptom:** a pid saved with its start time no longer matches, though the process is still running.
 - **Cause:** `ps -o lstart` prints local time in the local language, so the text changes with the time zone, summer time and the caller's settings.
-- **Do this:** run `ps` with `TZ=UTC` and `LC_ALL=C` when its times are compared.
+- **Do this:** run `ps` with `TZ=UTC` and `LC_ALL=C.UTF-8` when its times are compared. Plain `C` keeps the times steady too, but on macOS it writes a letter such as é as a code, so a command line that holds one no longer matches.
 
 ### A mod's `$.session.cwd()` moves when the assistant runs `cd`
 - **Symptom:** a mod that reads the project's files works, then acts on another folder later in the session.

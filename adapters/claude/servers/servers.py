@@ -51,7 +51,8 @@ def load(root):
 
 def ps(*args):
     # Start times are compared as text, so they must not follow the time zone or the language of whoever asks.
-    env = {**os.environ, "TZ": "UTC", "LC_ALL": "C"}
+    # Not plain "C": there ps writes a letter such as é as a code, and a command line that holds one is not recognised.
+    env = {**os.environ, "TZ": "UTC", "LC_ALL": "C.UTF-8"}
     return subprocess.run(["ps", *args], capture_output=True, text=True, errors="replace", env=env).stdout
 
 
@@ -183,6 +184,8 @@ def start(root, server):
         if port and answers(port):
             return record.write(reason=f"port {port} is in use")
         folder = root / server.get("cwd", ".")
+        if not folder.is_dir():  # or the error below would blame the program
+            return record.write(reason=f"no such folder: {server['cwd']}")
         try:
             with open(record.log, "w") as log:
                 child = subprocess.Popen(
