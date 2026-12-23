@@ -6,7 +6,7 @@ const web = (change: Partial<Row> = {}): Row => ({ name: 'Web app', logo: 'vite'
 const bot = (change: Partial<Row> = {}): Row => ({ name: 'Slack', logo: 'slack', port: null, state: 'off', own: false, reason: '', ...change })
 
 async function open($: any, on: any, rows: Row[], options: { surface?: string; answer?: string; isNameTaken?: boolean } = {}) {
-  const world = { rows, calls: [] as string[], looks: 0, asked: 0, toasts: [] as string[], opened: [] as unknown[], isOpen: false, closed: 0, error: '', duringOpen: async () => {}, during: async () => {}, duringLook: async () => {} }
+  const world = { rows, calls: [] as string[], looks: 0, asked: 0, toasts: [] as string[], opened: [] as unknown[], isOpen: false, seat: '', closed: 0, error: '', duringOpen: async () => {}, during: async () => {}, duringLook: async () => {} }
   const clock = mock.clock(on)
   on('session.root', () => ({ value: '/project' }))
   on('session.cwd', () => ({ value: '/where/the/shell/went' }))
@@ -15,6 +15,7 @@ async function open($: any, on: any, rows: Row[], options: { surface?: string; a
   on('ui.open', async (_: unknown, e: { id: string; placement?: string }) => {
     world.opened.push([e.id, e.placement])
     await world.duringOpen()
+    world.seat = world.isOpen ? 'tab' : 'widget' // as the desktop app does: a pane it already lists opens as a tab
     world.isOpen = true
     return { value: { isPlaced: true } }
   })
@@ -99,6 +100,13 @@ test('a widget the owner closes stays closed until /servers', async ($, on) => {
   expect(world.isOpen).toBe(false)
   expect(await $.command.run({ command: 'servers' })).toEqual({ text: 'The servers are in their widget.' })
   expect(world.isOpen).toBe(true)
+  await widget.unmount()
+})
+
+test('/servers gives a widget, not a tab, when the app still lists the pane', async ($, on) => {
+  const { widget, world } = await open($, on, [web()])
+  await $.command.run({ command: 'servers' })
+  expect([world.isOpen, world.seat]).toEqual([true, 'widget'])
   await widget.unmount()
 })
 

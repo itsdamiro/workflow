@@ -30,7 +30,7 @@ tags: [type/decision, status/proposed, project/workflow, topic/architecture]
 4. **A server the mod did not start** shows as on when its process runs from the project's folder. Stopping it asks first.
 5. **Stopping is Ctrl-C first** (SIGINT), then harder signals, and SIGKILL only for a server the script started.
 6. **The logos** are the single-colour ones of Simple Icons 13 (CC0; the marks stay their owners'): Next.js, Vite, Slack. Any other name draws a plain server icon.
-7. **A widget the owner closes stays closed** for the rest of that session, `/clear` included. `/servers` brings it back, also in the middle of a turn, and says so when the project lists none or its list cannot be read. A new session opens it again.
+7. **A widget the owner closes stays closed** for the rest of that session, `/clear` included. `/servers` brings it back, also in the middle of a turn: it closes the pane before it opens it, because the app gives a pane it still lists a full tab. It says so when the project lists none or its list cannot be read. A new session opens it again.
 
 The criteria:
 

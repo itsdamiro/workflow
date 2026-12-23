@@ -58,6 +58,11 @@
 - **Cause:** the variable is read from the user settings' `env` when a session starts, so a thread opened before the setting was written never loads the folder. A new thread does.
 - **Do this:** open a new session to check a mod, not the old one. Seen on 2026-10-27 with a status-line mod: a thread opened before the setting showed nothing, the next new thread showed it, so the desktop app does draw `$.ui.status`.
 
+### A mod's widget opens as a full tab in the desktop app
+- **Symptom:** a pane opened with `placement: 'widget'` appears as a tab beside the chat.
+- **Cause:** the app honours `widget` only for a pane id it does not list yet in that session. Opening an id that is still listed, even one nobody can see, gives the ordinary tab. Read in the code of app version 19.39161 and seen on 2026-12-23.
+- **Do this:** `$.ui.close({ id })` first, then open it.
+
 ## 2. Recipes
 
 ### Validate and test a mod from inside a session

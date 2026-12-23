@@ -102,6 +102,7 @@ export const register: Register = on => {
   on('command.run', { command: COMMAND }, async $ => {
     try {
       await refresh($)
+      if (isListed) await $.ui.close({ id: PANE }) // the app gives a widget only to a pane it does not list yet, else a tab
       isOffered = false
       await place($)
     } catch (error) {
