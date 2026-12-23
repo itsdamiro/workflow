@@ -10,7 +10,7 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 18:11; doing: nothing, slice closed: the server buttons are built and reviewed; next: step 1 below.
+- **Last active:** 2026-12-23 18:15; doing: nothing, slice closed: every gate passes again and the walk's setup is checked (the mod's folder is in the settings, and the script reads both servers); next: step 1 below.
 - **Active branch:** `round/server-toggles`, cut from main, pushed. One slice, ADR 033 (proposed), criteria SRV-1 to SRV-6.
 - **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in the row above the prompt, and a press starts or stops it.
 - **The live copy:** the hook, the skills, the `ctx` mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). For the walk, the `servers` mod loads from this checkout, so keep it on the round's branch until the merge. The settings backup from before that is `settings.json.bak-1798020701`, beside the user settings.
