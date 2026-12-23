@@ -14,8 +14,7 @@ Terms:
 - **Active branch:** `round/server-toggles`, cut from main, pushed. Three slices: the buttons, the template's line about them, and their move to a widget. ADR 033 (proposed), criteria SRV-1 to SRV-6.
 - **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in a small widget at the edge of the chat, and a press starts or stops it. `/servers` brings back a widget the owner closed.
 - **The live copy:** the hook, the skills, the `ctx` mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). For the walk, the `servers` mod loads from this checkout, so keep it on the round's branch until the merge. The settings backup from before that is `settings.json.bak-1798020701`, beside the user settings.
-- **Full gates:** all pass on the last code commit, started side by side by name: about 80 s, the longest gate. One after another they take longer.
-- **Not checked by the assistant:** the finished widget has not been seen in the desktop app. Its tests pass, and `/servers` answers in a real session without a screen, with a list and without one.
+- **Full gates:** all pass on the last code commit, started side by side by name: about 80 s, the longest gate. One after another they take longer. **Not checked by the assistant:** the finished widget has not been seen in the desktop app. Its tests pass, and `/servers` answers in a real session without a screen, with a list and without one.
 
 ## Next, in order
 
@@ -43,9 +42,7 @@ In a new session in a project that has a `.claude/servers.json`. The first proje
 
 - Three greys and no coloured dots (the owner). An error keeps a few words of its reason, because faint and grey are close. Stop means Ctrl-C first, and only a server started from the button is ever killed outright. The Vite logo stands for the first project's web app, whose interface is built with Vite, though the button runs the finished app.
 - The new-project template (version 24) tells the assistant to write the server list once a server runs, with the command that worked. The alternative, a script that guesses it from the project's files, stays rejected (ADR 033).
-- A widget the owner closes stays closed for that session, `/clear` included, until `/servers`. The alternative was to open it again after `/clear` or at the next look, which overrules the owner.
-- In a terminal, which has no widgets, the same pane takes a pane's ordinary place. The alternative, keeping the old row there, is a second drawing for a place the owner does not work in.
-- The trial mod is in the Trash, not deleted for good.
+- A widget the owner closes stays closed for that session, `/clear` included, until `/servers`. The alternative was to open it again after `/clear` or at the next look, which overrules the owner. In a terminal, which has no widgets, the same pane takes a pane's ordinary place. The alternative, keeping the old row there, is a second drawing for a place the owner does not work in.
 - Declined from the second review: rewriting a look and its merge as one step (the row could flicker), and folding a small function into the drawing (no gain).
 
 ## How to pick this up cold
