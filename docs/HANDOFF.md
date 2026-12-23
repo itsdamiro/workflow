@@ -10,15 +10,15 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 07:08; doing: nothing, slice closed: LIVE-1, MODTEST-1 and MEASURE-1 are built and reviewed; next: step 1 below.
+- **Last active:** 2026-12-23 08:29; doing: nothing, slice closed: every slice of the round is built and reviewed, the hook included; next: step 1 below.
 - **Active branch:** `round/live-copy` until it is merged, then none.
 - **Working on:** the round of four criteria the owner asked for on 2026-12-23: LIVE-1, REVIEW-1, MODTEST-1, MEASURE-1. All four are built.
-- **Full gates:** all 19 passed on the working tree of the last slice, about 35 s with the slow ones run side by side; a few tests were added after that, and the fast tier and the stats tests passed again. CI runs all of them on each push, the mod's tests included.
+- **Full gates:** all 19 passed on 623baaa, the slowest in 18 s and the slow ones run side by side; only this file has changed since. CI runs all of them on each push, the mod's tests included.
 - **The live copy:** the hook, the skills, the mod and the Gemini command now load from `../workflow-live`, a worktree on main (ADR 030). This round's changes to the hook, the skills and the scripts behind `/handoff` are therefore not in use until the merge and the step after it. The settings backup is `settings.json.bak-1797980209`, beside the user settings.
 
 ## Next, in order
 
-1. When the owner asks for it, `/handoff full`, then the walk. Its two reviews still have to read this round's changes to `template/hooks/git_safety.py`: no independent reader has seen them. LIVE-1's check needs a NEW session: the status line shows the size, and `git push --dry-run origin main` brings the hook's question. The hook was run by hand through its new link and asks; nobody has seen the status line from the new folder yet. Do not merge before the walk.
+1. When the owner asks for it, `/handoff full`, then the walk. Both reviews have now read this round's changes to `template/hooks/git_safety.py` and found no important issue, so no part of the round's code is left unread. LIVE-1's check needs a NEW session: the status line shows the size, and `git push --dry-run origin main` brings the hook's question. The hook was run by hand through its new link and asks; nobody has seen the status line from the new folder yet. Do not merge before the walk.
 2. After the merge, move the live copy: `CONTRIBUTING.md`, "Branching", last item.
 3. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
