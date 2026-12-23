@@ -1,12 +1,12 @@
 ---
 type: decision
-status: proposed
+status: accepted
 date: 2026-12-23
 projects: [workflow]
 concepts: [Portability]
 amends: []
 supersedes: []
-tags: [type/decision, status/proposed, project/workflow, topic/architecture]
+tags: [type/decision, status/accepted, project/workflow, topic/architecture]
 ---
 
 # 033 — A project's servers are switched on and off by their logos beside the chat
