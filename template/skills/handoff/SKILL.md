@@ -10,7 +10,7 @@ The procedure is `docs/sop/handoff.md` in the workflow repository, not here: rea
 
 There are two closes. Plain `/handoff` is the light close on a round's branch. `/handoff full` (or `/handoff check`) is the full close, whose steps are in `docs/sop/handoff-full.md`. In `full`, if a check cannot run, say which and why in the report; the close is then not complete. Do not choose the mode yourself: follow the argument the owner typed.
 
-To find the repository, resolve the symlink this skill folder is reached through (it points into `template/skills/handoff` of the workflow repository); the repository root is two levels up from there. The close script (`scripts/close_slice.py`, which runs the sync, the stats line and the lint) is in its `scripts/`, and the project to hand off is the current working directory.
+To find the repository, resolve the symlink this skill folder is reached through (it points into `template/skills/handoff` of the workflow repository); the repository root is three levels up from there. The close script (`scripts/close_slice.py`, which runs the sync, the stats line and the lint) is in its `scripts/`, and the project to hand off is the current working directory.
 
 If the procedure cannot be found, say so and stop; do not improvise a different one.
 
