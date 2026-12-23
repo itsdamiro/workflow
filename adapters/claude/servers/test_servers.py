@@ -37,7 +37,9 @@ class Servers(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve() / "project"
         (self.root / ".claude").mkdir(parents=True)
-        self.state = Path(temp.name) / "state"
+        env = mock.patch.dict(os.environ, {"SERVERS_STATE": str(Path(temp.name) / "state")})  # the script inherits it
+        env.start()
+        self.addCleanup(env.stop)
         self.port = free_port()
         self.write("bot", "import time; print('up', flush=True); time.sleep(60)")
         self.write("web.py", WEB, is_script=False)
@@ -57,16 +59,14 @@ class Servers(unittest.TestCase):
         (self.root / ".claude" / "servers.json").write_text(json.dumps(self.servers))
 
     def run_it(self, *args, folder=None):
-        env = {**os.environ, "SERVERS_STATE": str(self.state)}
         done = subprocess.run(
-            [*RUN, folder or self.root, *args], capture_output=True, text=True, env=env, timeout=60
+            [*RUN, folder or self.root, *args], capture_output=True, text=True, timeout=60
         )
         self.error = done.stderr
         return {row["name"]: row for row in json.loads(done.stdout)} if done.returncode == 0 else done.returncode
 
     def pid_of(self, name):
-        with mock.patch.dict(os.environ, {"SERVERS_STATE": str(self.state)}):
-            return servers.Record(self.root, name).read().get("pid")
+        return servers.Record(self.root, name).read().get("pid")
 
     def by_hand(self, *command, cwd=None):
         child = subprocess.Popen(command, cwd=cwd or self.root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -111,8 +111,7 @@ class Servers(unittest.TestCase):
 
     def test_two_starts_at_once_start_one(self):
         self.write("bot", "import os,time; open('starts', 'a').write('x'); time.sleep(60)")
-        env = {**os.environ, "SERVERS_STATE": str(self.state)}
-        runs = [subprocess.Popen([*RUN, self.root, "start", "Bot"], env=env, stdout=subprocess.DEVNULL) for _ in "ab"]
+        runs = [subprocess.Popen([*RUN, self.root, "start", "Bot"], stdout=subprocess.DEVNULL) for _ in "ab"]
         self.assertEqual([run.wait(30) for run in runs], [0, 0])
         self.assertEqual((self.root / "starts").read_text(), "x")
 
@@ -125,8 +124,7 @@ class Servers(unittest.TestCase):
 
     def test_a_server_that_is_gone_at_once_is_an_error(self):
         (self.root / "bot").write_text("#!/bin/sh\necho token missing\nexit 1\n")
-        with mock.patch.object(servers, "started_at", side_effect=lambda pid: "boot" if pid == 1 else ""), \
-                mock.patch.dict(os.environ, {"SERVERS_STATE": str(self.state)}):
+        with mock.patch.object(servers, "started_at", side_effect=lambda pid: "boot" if pid == 1 else ""):
             servers.start(self.root, self.servers[1])
             self.assertEqual(servers.look(self.root, self.servers[1])[::2], ("error", "token missing"))
 
@@ -151,7 +149,7 @@ class Servers(unittest.TestCase):
         pid = self.pid_of("Bot")
         self.addCleanup(os.killpg, pid, signal.SIGKILL)
         with mock.patch.object(servers.os, "killpg", side_effect=PermissionError), mock.patch.object(servers, "STOP_SECONDS", 0), \
-                mock.patch.object(servers, "is_group_alive", return_value=False), mock.patch.dict(os.environ, {"SERVERS_STATE": str(self.state)}):
+                mock.patch.object(servers, "is_group_alive", return_value=False):
             servers.stop(self.root, self.servers[1], False)
         self.assertIsNone(self.pid_of("Bot"))
 
@@ -163,9 +161,8 @@ class Servers(unittest.TestCase):
 
     def test_the_server_is_taken_and_not_the_shell_around_it(self):
         shell = self.by_hand("sh", "-c", "./bot serve; : ./bot serve")
-        with mock.patch.dict(os.environ, {"SERVERS_STATE": str(self.state)}):
-            self.wait_for(lambda: servers.find_elsewhere(self.root, self.servers[1]) not in (None, shell.pid))
-            os.kill(servers.find_elsewhere(self.root, self.servers[1]), signal.SIGKILL)
+        self.wait_for(lambda: servers.find_elsewhere(self.root, self.servers[1]) not in (None, shell.pid))
+        os.kill(servers.find_elsewhere(self.root, self.servers[1]), signal.SIGKILL)
 
     def test_a_server_that_dies_later_is_an_error(self):
         self.run_it("start", "Bot")
@@ -204,7 +201,7 @@ class Servers(unittest.TestCase):
             self.assertIsNone(child.poll())
             child_gone = subprocess.Popen(  # reaps the child while the stop waits for it to go
                 [*RUN, self.root, "stop", name, "--any"],
-                env={**os.environ, "SERVERS_STATE": str(self.state)}, stdout=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
             )
             child.wait(20)
             self.assertEqual(child_gone.wait(20), 0)
@@ -236,14 +233,12 @@ class Servers(unittest.TestCase):
         self.run_it("start", "Bot")
         pid = self.pid_of("Bot")
         os.killpg(pid, signal.SIGKILL)
-        with mock.patch.dict(os.environ, {"SERVERS_STATE": str(self.state)}):
-            record = servers.Record(self.root, "Bot")
-            record.path.write_text(json.dumps({"boot": "another day", "pid": pid, "start": "x"}))
+        record = servers.Record(self.root, "Bot")
+        record.path.write_text(json.dumps({"boot": "another day", "pid": pid, "start": "x"}))
         self.assertEqual(self.run_it("status")["Bot"]["state"], "off")
 
     def test_a_pid_used_again_is_not_the_server(self):
-        with mock.patch.dict(os.environ, {"SERVERS_STATE": str(self.state)}):
-            servers.Record(self.root, "Bot").write(pid=os.getpid(), start="another time")
+        servers.Record(self.root, "Bot").write(pid=os.getpid(), start="another time")
         self.assertEqual(self.run_it("status")["Bot"]["state"], "error")
         self.run_it("stop", "Bot")  # this test would not live to say so if the wrong process were stopped
 

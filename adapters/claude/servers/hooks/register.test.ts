@@ -152,8 +152,8 @@ test('a server that is slow to start does not hold up another, and stays marked'
 test('the next press counts once the first is done', async ($, on) => {
   const { band, world } = await open($, on, [web(), bot()])
   await band.press({ key: 'Web app' })
-  await band.press({ key: 'Slack' })
-  expect(world.calls).toEqual(['start Web app', 'start Slack'])
+  await band.press({ key: 'Web app' })
+  expect(world.calls).toEqual(['start Web app', 'start Web app'])
   await band.unmount()
 })
 

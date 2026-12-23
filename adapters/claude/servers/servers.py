@@ -81,6 +81,16 @@ def answers(port):
     return False
 
 
+def wait_until(check, seconds):
+    """Whether `check` came true in time."""
+    deadline = time.monotonic() + seconds
+    while not check():
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.1)
+    return True
+
+
 def find_elsewhere(root, server):
     """The pid of this server when something else started it: by its port, else by how its command line ends."""
     if server.get("port"):
@@ -89,10 +99,10 @@ def find_elsewhere(root, server):
         out = subprocess.run(["lsof", "-nP", f"-tiTCP:{server['port']}", "-sTCP:LISTEN"], capture_output=True, text=True).stdout
         pids = [int(pid) for pid in out.split()]
     else:
-        program, *words = command_name(server).split(" ")
+        program = os.path.basename(server["command"][0])
         # Python on macOS shows itself as ".../MacOS/Python", whatever name it was started by.
         name = r"[Pp]ython[\d.]*" if re.fullmatch(r"python[\d.]*", program) else re.escape(program)
-        ending = re.compile(rf"(^|[/ ]){name}{re.escape(''.join(' ' + word for word in words))}$")
+        ending = re.compile(rf"(^|[/ ]){name}{re.escape(command_name(server)[len(program):])}$")
         rows = [row.split(None, 2) for row in ps("-axww", "-o", "pid=,ppid=,command=").splitlines()]
         found = {int(row[0]): int(row[1]) for row in rows if len(row) == 3 and ending.search(row[2].strip())}
         pids = [pid for pid in found if pid not in found.values()]  # `sh -c "... bot"` ends alike: take what it started
@@ -173,22 +183,17 @@ def start(root, server):
         if port and answers(port):
             return record.write(reason=f"port {port} is in use")
         folder = root / server.get("cwd", ".")
-        command = list(server["command"])
-        if "/" in command[0]:
-            command[0] = str(folder / command[0])
         try:
             with open(record.log, "w") as log:
                 child = subprocess.Popen(
-                    command, cwd=folder, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True,
+                    server["command"], cwd=folder, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True,
                     # A child inherits an ignored Ctrl-C, and then `stop` could only end it the hard way.
                     preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL),
                 )
         except OSError as error:
             return record.write(reason=f"{error.strerror}: {server['command'][0]}")
         record.write(pid=child.pid, start=started_at(child.pid))
-        deadline = time.monotonic() + (READY_SECONDS if port else SETTLE_SECONDS)
-        while time.monotonic() < deadline and child.poll() is None and not (port and answers(port)):
-            time.sleep(0.1)
+        wait_until(lambda: child.poll() is not None or (port and answers(port)), READY_SECONDS if port else SETTLE_SECONDS)
 
 
 def stop(root, server, is_any):
@@ -209,10 +214,7 @@ def stop(root, server, is_any):
         for sign in (signal.SIGINT, signal.SIGINT, signal.SIGTERM, *([signal.SIGKILL] if own else [])):
             with contextlib.suppress(ProcessLookupError, PermissionError):  # macOS refuses a group that has just ended
                 send(pid, sign)
-            deadline = time.monotonic() + STOP_SECONDS
-            while time.monotonic() < deadline and is_alive():
-                time.sleep(0.1)
-            if not is_alive():
+            if wait_until(lambda: not is_alive(), STOP_SECONDS):
                 return record.forget()
 
 
