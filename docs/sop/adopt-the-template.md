@@ -6,7 +6,7 @@ For any assistant, with the owner. Works for a new project and for one moving on
 
 1. If this checkout is where the workflow itself is worked on, make a live copy that stays on main first, `git worktree add --detach ../workflow-live main`, and run the next two steps from there (ADR 030; `CONTRIBUTING.md`, "Branching", has the step after each merge).
 2. `template/install.sh --dry-run`, and read what it would change.
-3. `template/install.sh`. It links the git-safety hook and the skills into Claude Code's config folder, writes the Gemini `/handoff` command into `~/.gemini/commands` (a copy with this checkout's path filled in, never over a file you wrote), and adds the hook to Claude's settings (a backup is kept). The links and the copy point at the checkout it is run from; run it again if that folder moves.
+3. `template/install.sh`. It links the git-safety hook and the skills into Claude Code's config folder, writes the Gemini commands (`/handoff`, `/away`, `/back`) into `~/.gemini/commands` (copies with this checkout's path filled in, never over a file you wrote), and adds the hook to Claude's settings (a backup is kept). The links and the copies point at the checkout it is run from; run it again if that folder moves, or when a skill or a command is added.
 4. For the machine-wide ignore of assistant files, see `template/README.md`.
 
 ## Per project
@@ -37,3 +37,5 @@ Keep the old file until the new handoff passes its check. Order: hooks and gates
 **From version 22 to 23:** merge `docs/CLOSING_A_SLICE.md`, whose step 9 now names the push command the git-safety hook lets through (ADR 029). In `scripts/gates.conf`, if a full gate runs the tests of a fast one again, leave those out of it: `--ignore=<folder>` for pytest, `--grep-invert @smoke` for Playwright.
 
 **From version 23 to 24:** copy the "Servers" line from `template/CLAUDE.template.md` into the contents page, under "Primary commands", and write `.claude/servers.json` if the project has a server (ADR 033). `--check` cannot tell you this, because a filled-in contents page always differs.
+
+**From version 24 to 25:** run `template/install.sh` once more on the machine, from the live copy if there is one, so that `/away` and `/back` are linked (ADR 026). In the project, merge `docs/COLLABORATION_STANDARDS.md` ("When to ask" now says when to check whether the owner is away), `docs/CLOSING_A_SLICE.md` (step 9) and `docs/DEVELOPMENT_PROCESS.md` (section 11). Until then the project's sessions do not look at the flag and still wait on questions. The handoff gains "Parked for the owner" only when something is parked.
