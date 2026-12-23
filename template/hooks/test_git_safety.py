@@ -42,7 +42,7 @@ ALLOW = [
     "git push origin round/a", "git push -u origin round/quiet-push", "git push origin round/a.b_c", "git push origin round/a round/b", "git -C repo push origin round/a",
     "sleep 1 & git status", 'git commit -m "a & git add . is blocked"', "echo a \\& git add .",
     "git status>/dev/null", "git status 2>&1 | head", "git add a.py>log", "git commit -m 'a > git add . is blocked'", 'echo "x > y" "git add ."', "echo a \\> git add .", "echo '>\\' '; git add . #'",
-    "for f in a b; do git status; done", "ls>log; git push origin round/a", "sleep 1 & git push origin round/a", "if git diff --quiet; then echo same; fi", "git log --grep=do -- a.py",
+    "for f in a b; do git status; done", "ls>log; git push origin round/a", "git commit -m 'Read the remote config' && git push origin round/a", "sleep 1 & git push origin round/a", "if git diff --quiet; then echo same; fi", "git log --grep=do -- a.py",
 ]
 ASK = ["git push -u origin main", "FOO=1 git push", "bash -c 'git push'", "git push --force-with-lease", "git push", "git push origin main", "git commit -m x && git push",
     "git push origin", "git push -u origin", "git push origin round/a main", "git push origin main round/a", "git push origin round/a:main", "git push origin :round/a",
@@ -51,6 +51,8 @@ ASK = ["git push -u origin main", "FOO=1 git push", "bash -c 'git push'", "git p
     "git -c remote.origin.pushurl=https://example.com/x.git push origin round/a", "git -C repo -c remote.origin.url=x push origin round/a", "GIT_DIR=x git push origin round/a",
     "sleep 1 & git push origin main",
     "if true; then git push origin main; fi", ">log git push origin main", "git push origin round/a>log", "git push origin round/a 2>&1", ">log git push origin round/a",
+    "git remote set-url origin https://example.com/x.git && git push origin round/a", "git config remote.origin.pushurl x; git push origin round/a",  # origin moved first
+    "export GIT_DIR=/x; git push origin round/a", "export GIT_DIR=/x && git push origin round/a",
     "git push>log origin round/a", "2>&1 git push origin round/a", "sleep 1 & git push origin round/a>log",  # only the plain shape is silent (ADR 029)
 ]
 

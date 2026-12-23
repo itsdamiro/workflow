@@ -30,3 +30,6 @@ Lightweight records for anything durable. Format: `TEMPLATE.md`. Standard: `docs
 | [027](027-the-context-size-mod-lives-here.md) | The context-size mod lives in this repository, and at the hard limit it tells the assistant too | Accepted |
 | [028](028-clear-and-continue-is-one-press.md) | One press clears the session and continues from the handoff, offered only when nothing would be lost | Accepted |
 | [029](029-a-plain-push-to-a-round-branch-is-not-asked-about.md) | A plain push to a round's branch is not asked about | Accepted |
+| [030](030-the-live-copy-is-a-worktree-on-main.md) | The hook, the skills and the mod in use load from a second checkout that stays on main | Accepted |
+| [031](031-the-mods-tests-are-a-gate.md) | The mod's tests are a gate, and CI installs the program they need | Accepted |
+| [032](032-the-stats-row-shows-round-time-and-rework.md) | The stats row shows how long a round took and what changed after the walk's handoff | Accepted |

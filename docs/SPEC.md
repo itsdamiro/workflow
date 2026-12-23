@@ -102,11 +102,11 @@ The script only overwrites notes marked `generated: true`. It never touches a no
 
 ## 7. `/handoff`
 
-Two closes (ADR 023). **Light**, for a slice in the middle of a round (`docs/sop/handoff.md`): commit the slice's named files, rewrite `docs/HANDOFF.md` with its heartbeat line, push the round's branch, report in a line. **Full**, once, at the handoff for the owner's walk and started by the owner (`docs/sop/handoff-full.md`). `/handoff` is the light close and `/handoff full` (or `check`) the full one; on a project with no round branch, `/handoff` runs the full steps without those marked *check* or the walk list.
+Two closes (ADR 023). **Light**, for a slice in the middle of a round (`docs/sop/handoff.md`): commit the slice's named files, rewrite `docs/HANDOFF.md` with its heartbeat line, push the round's branch, report in a line. **Full**, once, at the handoff for the owner's walk and started by the owner (`docs/sop/handoff-full.md`). `/handoff` is the light close and `/handoff full` (or `check`) the full one.
 
 The steps are in that file only. Who does what is the design: scripts run the gates, the vault sync, the stats line and the lint, and commit the vault's generated notes (ADR 020); a model reviews the diff, scans it for patterns, proposes notes for the owner's side of the vault (ADR 017) and drafts the handoff; a fresh reader tests the handoff; the owner accepts, and nothing is written on their side of the vault without their yes.
 
-The stats line records the day, commit, commits since the last row, their first and last subject, and the context size at close, from the adapter (`adapters/claude/context-report/last_context.py` under Claude Code, ADR 015); `close_slice.py` runs it.
+The stats line records the day, commit, commits since the last row, their first and last subject, and the context size at close, from the adapter (`adapters/claude/context-report/last_context.py` under Claude Code, ADR 015); for each round merged since the last row it adds the time from first commit to merge and the commits after the walk's handoff that change more than the handoff (ADR 032). `close_slice.py` runs it.
 
 Running `/handoff full` is the owner's go-ahead to commit and push the work and the vault's generated notes. Outside it, a slice is committed and pushed on its round's branch as part of the work, and nothing reaches main without the owner's word (ADR 022). The whole path from idea to merge is `docs/DEVELOPMENT_PROCESS.md`. Writing the ADR itself happens before the code and is not part of this.
 

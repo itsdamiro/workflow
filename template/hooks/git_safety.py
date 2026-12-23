@@ -11,12 +11,13 @@ Blocked:   git checkout -- <file> / git checkout .   (discards uncommitted work)
            git commit with a Co-authored-by / Signed-off-by / "Generated with" trailer, or -s/--signoff
            git push --force / -f                      (--force-with-lease is allowed)
 Asks:      git push                                   (publishing is the owner's go-ahead, not the assistant's), except a
-           plain push to a round's branch: git [-C <path>] push [-u] origin round/<name>   (ADR 029: it is part of each slice)
+           plain push to a round's branch: git [-C <path>] push [-u] origin round/<name>   (ADR 029: it is part of each slice),
+           in a command that does not also run `git remote` or `git config` or set a GIT_ variable: each can change what origin is
 Reads through: a chain of commands (&&, ||, ;, |, & and newlines), leading VAR=value words and env/command/sudo/exec/time/nohup/nice,
            bash|sh|zsh -c '...' and eval "...", the commands of an if or a loop, redirections (`--hard>log`, `>log git ...`),
            a leading ( or {, combined short flags (-sm, -fu), and the file given to `git commit -F` / `--file`.
 Not read:  a command built at run time ($(...), a script file), a wrapper that takes an option with a value (`sudo -u x`),
-           a `case` branch, the body of a function on the line that opens it.
+           a `case` branch, the body of a function on the line that opens it, what an earlier command did to origin.
 Malformed input lets the command run: a guard that can wedge every command would be worse than a gap.
 """
 
@@ -33,6 +34,7 @@ WRAPPERS = {"env", "command", "sudo", "exec", "time", "nohup", "nice"}
 OPENING = re.compile(r"(?:(?:do|then|else|elif|if|while|until)\b|[({!\s])*")  # what may stand before a command: a keyword, `(`, `{` or `!`
 OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix"}
 ROUND_BRANCH = re.compile(r"round/[\w.-]+")
+GIT_VARIABLE = re.compile(r"\bGIT_\w+=")
 INNER_SHELL = re.compile(
     r"""\b(?:(?:bash|sh|zsh|dash|ksh)\b(?:\s+-[A-Za-z-]+)*?\s+-[A-Za-z]*c[A-Za-z]*|eval)\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")"""
 )
@@ -163,6 +165,7 @@ def verdict(command: str, cwd: str = ".") -> tuple[str, str]:
     """`("allow" | "block" | "ask", message)`."""
     calls = list(git_calls(command))
     ask = ""
+    moves_origin = GIT_VARIABLE.search(command) or any(sub in ("remote", "config") for _, sub, _ in calls)  # `export GIT_DIR=x; git push origin round/a`
     for before, sub, args in calls:
         flags = flags_of(args)
         if sub == "checkout" and ("--" in args or "." in args):
@@ -190,7 +193,7 @@ def verdict(command: str, cwd: str = ".") -> tuple[str, str]:
         if sub == "push":
             if flags & {"-f", "--force"} or any(a.startswith("+") for a in args):  # `git push origin +main` forces too
                 return "block", "No force-push. Use --force-with-lease only when the owner has asked for a history rewrite."
-            if not plain_round_push(before, args):
+            if moves_origin or not plain_round_push(before, args):
                 ask = "Publishing commits is the owner's go-ahead: confirm the push. (Only a plain `git push origin round/<name>` goes through without asking.)"
     return ("ask", ask) if ask else ("allow", "")
 

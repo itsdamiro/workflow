@@ -48,7 +48,7 @@
 
 ### Validate and test a mod from inside a session
 - **When:** `claude` is not on the session shell's PATH (the desktop app's shell), so `claude plugin validate <folder>` and `claude plugin test <folder>` report "command not found".
-- **Do this:** run the app's own copy, `claude.app/Contents/MacOS/claude` under the app support folder's `claude-code/<version>/<hash>/` (the sibling `claude-code-vm` one is Linux and fails with "exec format error"). `validate` passes with an icon warning that does not matter for a local mod.
+- **Do this:** for this repository's mod, `scripts/gates mod-test` finds the program itself (ADR 031). For anything else, run the app's own copy, `claude.app/Contents/MacOS/claude` under the app support folder's `claude-code/<version>/<hash>/` (the sibling `claude-code-vm` one is Linux and fails with "exec format error"). `validate` passes with an icon warning that does not matter for a local mod.
 - **In a `*.test.ts`:** register every `on(...)` hook that stands for the engine before the first call on `$`; a second `on` after the test has used `$` throws, so a case that needs a second run is its own `test`.
 
 ### `strip()` on `git status --porcelain -z` corrupts the first path

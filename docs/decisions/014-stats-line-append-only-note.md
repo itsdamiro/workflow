@@ -11,6 +11,8 @@ tags: [type/decision, status/accepted, project/workflow, topic/vault, topic/obse
 
 # 014 — The stats line is a row added to an append-only note, never rewritten
 
+> **Partly replaced on 2026-12-23** by [032](032-the-stats-row-shows-round-time-and-rework.md) (two more columns, and a new table under one with the old header); this record stays as written.
+
 > **Summary.** Each `/handoff` adds one row to `<name> - Stats.md`: the day, the commit, how many commits since the last row, their first and last subject copied from git, and the context size the adapter passes in. The note is `generated: true` but only ever appended to, so its history survives the sync. It costs a script, a note per project, and a history that lives only in the vault.
 
 ## Context
