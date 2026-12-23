@@ -110,6 +110,8 @@ The stats line records the day, commit, commits since the last row, their first 
 
 Running `/handoff full` is the owner's go-ahead to commit and push the work and the vault's generated notes. Outside it, a slice is committed and pushed on its round's branch as part of the work, and nothing reaches main without the owner's word (ADR 022). The whole path from idea to merge is `docs/DEVELOPMENT_PROCESS.md`. Writing the ADR itself happens before the code and is not part of this.
 
+Two smaller commands, `/away` and `/back`, tell every session on the machine whether the owner can answer (ADR 026). The flag is one file outside any repository; the rules while it is set are in `docs/sop/away.md`, which nobody reads otherwise.
+
 ## 8. Session guard (removed)
 
 The optional Claude Code mod that showed context size and a **Close slice** button was removed on 2026-10-20 (ADR 001, amendment of that day). The owner types `/handoff`; the hard git rules stay in a hook. A smaller mod, `adapters/claude/ctx`, shows the size in the status line and tells the assistant when it passes the hard limit (ADR 027). After a close it also offers a **Clear and continue** button (ADR 028). A second mod, `adapters/claude/servers`, starts and stops the servers a project lists, from their logos in a small widget (ADR 033).

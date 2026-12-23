@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
 import git_safety as g  # noqa: E402
@@ -58,6 +59,39 @@ ASK = ["git push -u origin main", "FOO=1 git push", "bash -c 'git push'", "git p
 
 
 class GitSafety(unittest.TestCase):
+    def setUp(self):  # the flag of the machine the tests run on must not decide them
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.flag = os.path.join(folder.name, "away")
+        env = mock.patch.dict(os.environ, {"WORKFLOW_AWAY_FILE": self.flag})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def set_away(self, path=None):
+        with open(path or self.flag, "w") as f:
+            f.write("Away since: 2026-01-15 22:10\n")
+
+    def test_while_away_a_round_push_passes_and_what_would_ask_is_refused(self):
+        self.set_away()
+        for command in ASK + BLOCK:
+            with self.subTest(command=command):
+                self.assertEqual(g.verdict(command)[0], "block")
+        for command in ALLOW:
+            with self.subTest(command=command):
+                self.assertEqual(g.verdict(command)[0], "allow")
+        for way_on in ("git push origin round/<name>", "Parked for the owner", "/back"):
+            self.assertIn(way_on, g.verdict("git push origin main")[1])
+        os.remove(self.flag)  # the owner is back
+        self.assertEqual(g.verdict("git push origin main")[0], "ask")
+
+    def test_the_flag_has_a_default_place_under_the_home_folder(self):
+        home = os.path.dirname(self.flag)
+        with mock.patch.dict(os.environ, {"HOME": home, "WORKFLOW_AWAY_FILE": ""}):
+            self.assertEqual(g.verdict("git push")[0], "ask")
+            os.makedirs(os.path.join(home, ".config", "workflow"))
+            self.set_away(os.path.join(home, ".config", "workflow", "away"))
+            self.assertEqual(g.verdict("git push")[0], "block")
+
     def test_blocked(self):
         for command in BLOCK:
             with self.subTest(command=command):

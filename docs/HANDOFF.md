@@ -10,16 +10,17 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 21:08; doing: nothing, round merged: the owner approved the merge of `round/server-toggles` and accepted ADR 033 on 2026-12-23; next: step 1 below.
-- **Active branch:** none. The next round starts from main, on its own branch. If `round/server-toggles` still exists, its merge was interrupted: finish it (`CONTRIBUTING.md`, "Branching", the last item included, then the `servers` path below).
-- **The live copy:** the hook, the skills, both mods (`ctx` and `servers`) and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). The two mods are named in `CLAUDE_CODE_PLUGIN_DIRS`, in the user settings; if the `servers` path there still points at this checkout, change it to the live copy.
-- **Not confirmed:** the Next.js logo in the app, which has no test either, and in the app the message for a server list that cannot be read, which has one. The owner walked the rest and reported "All passed".
+- **Last active:** 2026-12-24 06:30; doing: nothing, round merged: the owner approved the merge of `round/away` (ADR 026) on 2026-12-24; next: step 1 below.
+- **Active branch:** none. The next round starts from main, on its own branch. If `round/away` still exists, its merge was interrupted: finish it (`CONTRIBUTING.md`, "Branching", the last item included).
+- **The live copy:** the hook, the skills, both mods (`ctx` and `servers`) and the Gemini commands load from `../workflow-live`, a worktree on main (ADR 030). `/away` and `/back` are there once `../workflow-live/template/install.sh` has run after the merge, in sessions started since. The two mods are named in `CLAUDE_CODE_PLUGIN_DIRS`, in the user settings; if the `servers` path there still points at this checkout, change it to the live copy.
+- **Not confirmed:** `/away` and `/back` as typed commands, in Claude Code and in Gemini CLI: the hook, the installer and the command that writes the flag were tested, a run left alone was not. From the round before: the Next.js logo in the app, which has no test either, and in the app the message for a server list that cannot be read, which has one. The owner walked the rest and reported "All passed".
 - **Full gates:** about 75 s one after the other; side by side by name is faster (`scripts/gates <name>` in parallel). CI runs them on each push.
 
 ## Next, in order
 
-1. The owner names the next round's criteria; none are waiting.
-2. Bring each project from its template version to 24 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
+1. Try `/away` once in a real session, work a little, then `/back`.
+2. The owner names the next round's criteria; none are waiting.
+3. Bring each project from its template version to 25 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Waiting on the owner
 
@@ -27,7 +28,8 @@ None.
 
 ## Decisions made
 
-- None since the merge. The choices of the servers round are in ADR 033.
+- "Parked for the owner" is in the handoff only when something is parked; "Waiting on the owner" stays as it was. Alternative: one section for both.
+- The `/handoff` skill said that the repository is two levels above its folder; it is three. Corrected in passing.
 
 ## How to pick this up cold
 

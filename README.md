@@ -30,12 +30,12 @@ The project template, with its scripts, lives in `template/`. Everything below n
 
 ```bash
 template/install.sh --dry-run   # shows what would change; changes nothing
-template/install.sh             # links the git-safety hook and the skills into ~/.claude, writes the Gemini /handoff
-                                # command into ~/.gemini/commands, and adds the hook to
+template/install.sh             # links the git-safety hook and the skills into ~/.claude, writes the Gemini
+                                # commands into ~/.gemini/commands, and adds the hook to
                                 # ~/.claude/settings.json (a backup of settings.json is kept)
 ```
 
-The hook and the skills are for Claude Code, the command for Gemini CLI. Other tools follow the procedures in `docs/sop/` instead. For the machine-wide ignore of assistant files, see `template/README.md`.
+The hook and the skills are for Claude Code, the commands for Gemini CLI. Other tools follow the procedures in `docs/sop/` instead. For the machine-wide ignore of assistant files, see `template/README.md`.
 
 ### Start a new project
 
@@ -108,6 +108,8 @@ Read-only. Errors (bad frontmatter, a missing field, a broken link, a bad tag, a
 ### Each slice of work
 
 `docs/DEVELOPMENT_PROCESS.md` explains the whole path, from idea to merge, and why each step exists. In short: decide first (a decision record), then build with tests on the round's branch, then close the slice with `docs/CLOSING_A_SLICE.md`. The last step is the handoff: tell any assistant "follow `docs/sop/handoff.md`", then start the next session fresh from `docs/HANDOFF.md`.
+
+Leaving while work is running? Type `/away`, with a note if you like (`/away back around 6`): sessions on this machine stop waiting on questions, log what they decide and park what is yours to decide. `/back` ends that and reports both lists (`docs/sop/away.md`, ADR 026).
 
 ### Planned (not built)
 

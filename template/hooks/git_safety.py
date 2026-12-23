@@ -13,6 +13,8 @@ Blocked:   git checkout -- <file> / git checkout .   (discards uncommitted work)
 Asks:      git push                                   (publishing is the owner's go-ahead, not the assistant's), except a
            plain push to a round's branch: git [-C <path>] push [-u] origin round/<name>   (ADR 029: it is part of each slice),
            in a command that does not also run `git remote` or `git config` or set a GIT_ variable: each can change what origin is
+While the owner is away (the file $WORKFLOW_AWAY_FILE, by default ~/.config/workflow/away, exists; ADR 026) nobody can answer, so what would ask is
+           blocked instead. The flag never allows anything.
 Reads through: a chain of commands (&&, ||, ;, |, & and newlines), leading VAR=value words and env/command/sudo/exec/time/nohup/nice,
            bash|sh|zsh -c '...' and eval "...", the commands of an if or a loop, redirections (`--hard>log`, `>log git ...`),
            a leading ( or {, combined short flags (-sm, -fu), and the file given to `git commit -F` / `--file`.
@@ -161,6 +163,11 @@ def plain_round_push(before: list[str], args: list[str]) -> bool:
     return len(words) > 1 and words[0] == "origin" and all(ROUND_BRANCH.fullmatch(w) for w in words[1:])
 
 
+def owner_away() -> bool:
+    """Whether the owner's `/away` flag is set (ADR 026, docs/sop/away.md of the workflow repository)."""
+    return os.path.exists(os.environ.get("WORKFLOW_AWAY_FILE") or os.path.expanduser("~/.config/workflow/away"))
+
+
 def verdict(command: str, cwd: str = ".") -> tuple[str, str]:
     """`("allow" | "block" | "ask", message)`."""
     calls = list(git_calls(command))
@@ -195,6 +202,8 @@ def verdict(command: str, cwd: str = ".") -> tuple[str, str]:
                 return "block", "No force-push. Use --force-with-lease only when the owner has asked for a history rewrite."
             if moves_origin or not plain_round_push(before, args):
                 ask = "Publishing commits is the owner's go-ahead: confirm the push. (Only a plain `git push origin round/<name>` goes through without asking.)"
+    if ask and owner_away():
+        return "block", "The owner is away, so nobody can confirm this push. Push the round's branch as exactly `git push origin round/<name>`; put any other push under \"Parked for the owner\" in docs/HANDOFF.md and go on with the next item. If the owner is here after all, their /back lifts this."
     return ("ask", ask) if ask else ("allow", "")
 
 

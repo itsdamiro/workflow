@@ -11,7 +11,7 @@ tags: [type/decision, status/accepted, project/workflow, topic/consent]
 
 # 021 — The assistant asks only for decisions on a short list, and logs the rest for review at the close
 
-> **Partly replaced on 2026-12-23** by [022](022-tiered-gates-and-a-branch-per-round.md) (committing and pushing a round's branch left the list in decision 1; reaching main stays on it) and [023](023-light-slices-and-a-full-close-at-the-walk.md) (seeing a mock before something visual is built joined it); this record stays as written.
+> **Partly replaced on 2026-12-23** by [022](022-tiered-gates-and-a-branch-per-round.md) (committing and pushing a round's branch left the list in decision 1; reaching main stays on it) and [023](023-light-slices-and-a-full-close-at-the-walk.md) (seeing a mock before something visual is built joined it); this record stays as written. **Added to on 2026-12-24** by [026](026-away-and-back.md): while the owner is away, a listed decision is parked in the handoff, not waited for.
 
 > **Summary.** One list in the collaboration standards names the decisions that wait for the owner, and each project adds its own in its `CLAUDE.md`. Everything else the assistant decides, carries out and logs in the handoff, and the owner reviews the log and the slice's proposed records at the close. The owner answers far fewer questions; the cost is that a wrong call is found after it was built.
 
