@@ -17,6 +17,9 @@ fake "$app/2.1.100/b/claude.app/Contents/MacOS/claude" new 0
 out="$(run $sys)"; ok $? "the app's copy is run, and a pass exits 0"
 case "$out" in *"new ran: plugin test $here"*) ;; *) ok 1 "the newest version is used, by number, on this folder: $out" ;; esac
 
+out="$(HOME="$tmp/home" PATH=$sys "$here/run_tests.sh" /some/mod 2>&1)"
+case "$out" in *"new ran: plugin test /some/mod"*) ;; *) ok 1 "a folder that is named is the one tested: $out" ;; esac
+
 fake "$tmp/bin/claude" path 3
 out="$(run "$tmp/bin:$sys")"; [ $? = 3 ]; ok $? "a failing test run keeps its exit code"
 case "$out" in *"path ran"*) ;; *) ok 1 "claude on the PATH comes first: $out" ;; esac

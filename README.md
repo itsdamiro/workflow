@@ -78,6 +78,25 @@ scripts/gates mod-test   # the mod's tests; they need the claude program, on the
 
 A mod for the status line: green, yellow ("close after this slice") from 150k tokens, red ("clear now") from 200k, when it also tells the assistant to close. To load it, name the `adapters/claude/ctx` folder of the live copy (`../workflow-live`, a worktree that stays on main) by its absolute path in `CLAUDE_CODE_PLUGIN_DIRS`, in the `env` block of the Claude Code user settings, and open a new session. To try a change before its merge, start one session with the variable set to this checkout's folder. See ADR 027 and ADR 030.
 
+### Switch a project's servers on and off (Claude Code)
+
+A second mod draws one logo for each server a project lists, at the right end of the row above the prompt: bright is on, grey is off, faint is an error, with the reason beside it. A press starts or stops the server, and the arrow opens its site. Servers keep running after `/clear` and after the session ends. Load it like the mod above, with both folders in `CLAUDE_CODE_PLUGIN_DIRS`, separated by a colon: `adapters/claude/ctx` and `adapters/claude/servers`. The list is `.claude/servers.json` in the project, which is not committed:
+
+```json
+[
+  { "name": "Web app", "logo": "nextjs", "command": ["npm", "run", "dev"], "port": 3000, "cwd": "web" },
+  { "name": "Slack", "logo": "slack", "command": [".venv/bin/mybot", "slack"] }
+]
+```
+
+`logo` is `nextjs`, `vite` or `slack`; anything else draws a plain server. Leave out `port` for a server that has none, and `cwd` for one that starts in the project's folder. The same from a terminal, or for another tool:
+
+```bash
+python3 adapters/claude/servers/servers.py <project folder> status   # or: start <name>, stop <name> [--any], open <name>
+```
+
+See ADR 033.
+
 ### Check the vault
 
 ```bash
