@@ -10,7 +10,7 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 16:22; doing: the owner's walk. MODTEST-1 and MEASURE-1 printed what the walk expects. LIVE-1: the live hook answers "ask" to `git push --dry-run origin main`, but the command ran in the walk session, and the assistant cannot see whether the question was shown; next: the owner says whether it was, looks at the status line, reads the REVIEW-1 lines and decides on the merge.
+- **Last active:** 2026-12-23 16:26; doing: the owner's walk. LIVE-1, MODTEST-1 and MEASURE-1 pass: the status line shows the context size, and the desktop app's log shows the push question was asked and answered both times it was tried; next: the owner reads the REVIEW-1 lines under "Decisions made" and says whether to merge.
 - **Active branch:** `round/live-copy` until it is merged, then none. It holds the four criteria the owner asked for on 2026-12-23, LIVE-1, REVIEW-1, MODTEST-1 and MEASURE-1, all built and reviewed.
 - **Full gates:** all of them pass, locally and in CI; the slowest takes about 18 s and they run side by side. CI runs them on each push, the mod's tests included.
 - **The live copy:** the hook, the skills, the mod and the Gemini command now load from `../workflow-live`, a worktree on main (ADR 030). This round's changes to the hook, the skills and the scripts behind `/handoff` are therefore not in use until the merge and the step after it. The settings backup is `settings.json.bak-1797980209`, beside the user settings.
