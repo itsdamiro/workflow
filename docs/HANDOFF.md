@@ -10,7 +10,7 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 18:42; doing: the logos move to a widget, decided and not yet built; next: step 1 below.
+- **Last active:** 2026-12-23 18:43; doing: the logos move to a widget, decided and not yet built; next: step 1 below.
 - **Active branch:** `round/server-toggles`, cut from main, pushed. Two slices, the buttons and the template's line about them, ADR 033 (proposed), criteria SRV-1 to SRV-6.
 - **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in the row above the prompt, and a press starts or stops it.
 - **The live copy:** the hook, the skills, the `ctx` mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). For the walk, the `servers` mod loads from this checkout, so keep it on the round's branch until the merge. The settings backup from before that is `settings.json.bak-1798020701`, beside the user settings.
@@ -18,7 +18,7 @@ Terms:
 
 ## Next, in order
 
-1. **Move the logos from the row to a widget.** The row takes too much space (the owner), and a mod has no place in the top bar. The owner tried a pane opened with `placement: 'widget'`, with pretend servers, and said it works and can be smaller. The trial, `servers-widget-trial` in the `dev-mods` folder of Claude's config, now has 14 px logos (from 18) and the smallest gap; ask whether that size is right and where the box sits, then build it in `adapters/claude/servers`: open the widget only when the project lists servers, drop the `AbovePrompt` row, keep the reason beside an error and the arrow. Settle what brings the widget back once the owner closes it. Amend ADR 033 (decision 3, SRV-1) and its tests, the README and the SPEC line. The app draws the box's frame and picks its edge; a mod cannot. Delete the trial after.
+1. **Move the logos from the row to a widget.** The row takes too much space (the owner), and a mod has no place in the top bar. The owner tried a pane opened with `placement: 'widget'`, with pretend servers, and said it works. The trial, `servers-widget-trial` in the `dev-mods` folder of Claude's config, has the size the owner approved: 14 px logos and the `xs` gap. It is the mock, so build it in `adapters/claude/servers`: open the widget only when the project lists servers, drop the `AbovePrompt` row, keep the reason beside an error and the arrow. Settle what brings the widget back once the owner closes it. Amend ADR 033 (decision 3, SRV-1) and its tests, the README and the SPEC line. The app draws the box's frame and picks its edge; a mod cannot. Delete the trial after.
 2. The owner's walk, below, once the place is settled.
 3. After the walk: `/handoff full`, then the merge on the owner's word. After it, move the live copy and change the `servers` path in `CLAUDE_CODE_PLUGIN_DIRS` to the one there (`README.md`, "Switch a project's servers on and off").
 4. Bring each project from its template version to 24 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
@@ -37,7 +37,7 @@ In a new session in a project that has a `.claude/servers.json`. The first proje
 
 ## Waiting on the owner
 
-- Whether the smaller trial is the right size (step 1); the walk above comes after the build.
+- Nothing until step 1 is built; then the walk above.
 
 ## Decisions made
 
