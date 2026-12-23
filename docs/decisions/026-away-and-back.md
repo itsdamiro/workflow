@@ -40,6 +40,8 @@ Criteria:
 - Easier: a run left overnight goes on to the next item, and the owner comes back to one short list.
 - Harder: a wrong call can have more built on it before it is seen. Forgetting `/back` leaves every session on the machine in this mode; the time in the heartbeat line is the hint.
 - The flag is for the whole machine, but the report of `/back` covers the project it is run in. Another project's decisions wait in its own handoff.
+- A session that has already stopped at a question does not notice the flag, because it looks only while it runs. `/away` reminds the owner to answer it before leaving.
+- A project on a template before version 25 has standards that do not mention the flag, so its sessions still wait on a question; only the hook, which is shared, changes there. It ends when the project is brought up to date.
 - The hook covers git only. A permission prompt of the assistant's own can still stop a run, and under Gemini CLI, which has no hook here and asks before each shell command, the procedure is all there is.
 - The files a session reads at its start grow by a few lines. The rules themselves are not among them.
 

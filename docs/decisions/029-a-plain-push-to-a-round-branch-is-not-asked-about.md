@@ -11,6 +11,8 @@ tags: [type/decision, status/accepted, project/workflow, topic/consent, topic/da
 
 # 029 — A plain push to a round's branch is not asked about
 
+> **Partly replaced on 2026-12-24** by [026](026-away-and-back.md) (while the owner is away, the hook refuses the pushes it would otherwise ask about); this record stays as written.
+
 > **Summary.** The git-safety hook lets `git push origin round/<name>` through without a prompt and asks about every other push. Pushing the round's branch is already part of a slice, so the prompt stopped the work without adding a decision. The cost is that such a push no longer pauses, so the diff has to be read before the commit.
 
 ## Context
