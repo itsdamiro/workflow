@@ -65,6 +65,11 @@
 - **Not the whole story:** with both avoided it still opened as a tab on 2026-12-23. The app also makes widgets only while two switches set by Anthropic are on, so check whether the tab offers Minimize before changing the mod again.
 - **Do this:** open it for the first time a few seconds after the first `prompt.submit`. To bring one back, `$.ui.close({ id })` first, then open it.
 
+### A mod cannot draw at the top of the chat
+- **Symptom:** a plan to float something from a `BesidePrompt` cell to the top of the conversation. The API's types give `floatRows` and `floatColumns` as the reach and name no limit.
+- **Cause:** the desktop app sets the drawing's top edge at 14 lines above what is stacked on the message box and clips there. Sideways it reaches the whole width of the chat. Read in the app's code on 2026-12-23, not tried.
+- **Do this:** plan for the margins and the 14 lines above the message box only. To see whether a later version lifts it, search the app's `ion-dist.asar` for `floatRows:Math.min(`.
+
 ## 2. Recipes
 
 ### Validate and test a mod from inside a session
