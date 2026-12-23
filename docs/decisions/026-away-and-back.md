@@ -1,0 +1,55 @@
+---
+type: decision
+status: accepted
+date: 2026-12-24
+projects: [workflow]
+concepts: [Handoff]
+amends: [021, 029]
+supersedes: []
+tags: [type/decision, status/accepted, project/workflow, topic/consent]
+---
+
+# 026 — `/away` and `/back` tell a session whether the owner can answer
+
+> **Summary.** `/away` writes one small file on the machine and `/back` deletes it. While the file exists a session never waits on a question: it takes its own recommendation and logs it, or parks what is the owner's to decide and goes on. The cost is that more is decided before the owner sees it, and that forgetting `/back` keeps it so.
+
+## Context
+
+- The owner's reason, 2026-12-24: a session cannot tell whether the owner is there, so it either waits hours on a question or guesses silently, and runs left overnight stall on one prompt.
+- ADR 021 already splits decisions into a short list that waits for the owner and everything else, which is decided and logged. What is missing is what to do with a listed decision when nobody can answer.
+- ADR 029 already lets a plain push to a `round/...` branch through without a prompt. The git-safety hook blocks a force-push, but it *asks* about a push to main and every other push. At night that question is the prompt that stalls the run.
+- ADR 023 set a measure: a slice in the middle of a round must not read more than before.
+
+## Decision
+
+1. **The flag** is one file per machine, outside any repository: `$WORKFLOW_AWAY_FILE`, by default `~/.config/workflow/away`. It holds when it was set, the owner's note if there is one ("back around 6"), and the path of the procedure, so that a session in any project finds the rules from the flag alone. Only the owner's `/away` writes it and only their `/back` removes it. Both are a Claude Code skill and a Gemini command of a few lines that point at the procedure (ADR 002).
+2. **When a session looks:** at its start, at every slice boundary and before any question. The rule is in `docs/COLLABORATION_STANDARDS.md`, "When to ask", which a session reads once, with a reminder in the slice checklist's last step.
+3. **While away** (`docs/sop/away.md`, read only when the flag is set): never wait on a question. A choice outside the ask-list is decided as recommended and logged under "Decisions made" with the alternative. A choice on the list is never guessed: it goes under "Parked for the owner" in the handoff with a recommendation, and the work moves to the next item. Nothing merges to main, nothing is deleted, nothing outside the round's branch is changed. The owner is notified only when the run is done, stuck, or blocked on a parked decision. The heartbeat line says "Owner away since <time>".
+4. **The hook.** While the flag is set, every push the hook would ask about is refused instead, with a message that gives the plain form and says to park the rest. The plain round push goes through and a force-push is blocked, both as before. The flag only makes the hook stricter: it allows nothing that was not allowed already, so a flag set by mistake cannot open a way to main.
+5. **`/back`** removes the flag and reports, short: what was done, each decision made while away to confirm or reverse, and each parked question with its recommendation.
+
+Criteria:
+
+- **AWAY-1.** A run left alone does not stop at a push. Mechanism: `owner_away` in `template/hooks/git_safety.py`. Check: with the flag set, every command in `ASK` of `template/hooks/test_git_safety.py` gives `block`, and every round push in `ALLOW` still gives `allow`.
+- **AWAY-2.** The owner's return puts everything back. Check: with the flag removed, the commands in `ASK` give `ask` again.
+- **AWAY-3.** Both commands exist in both tools after one run of the installer. Check: `template/test_install.sh` finds the two skill links and the two Gemini commands, each pointing at a procedure that exists.
+- **AWAY-4.** A slice with the owner present reads no more than before. Check: `wc -w docs/CLOSING_A_SLICE.md docs/sop/handoff.md` totals no more than 1,682, its total before this record.
+
+## Consequences
+
+- Easier: a run left overnight goes on to the next item, and the owner comes back to one short list.
+- Harder: a wrong call can have more built on it before it is seen. Forgetting `/back` leaves every session on the machine in this mode; the time in the heartbeat line is the hint.
+- The flag is for the whole machine, but the report of `/back` covers the project it is run in. Another project's decisions wait in its own handoff.
+- The hook covers git only. A permission prompt of the assistant's own can still stop a run, and under Gemini CLI, which has no hook here and asks before each shell command, the procedure is all there is.
+- The files a session reads at its start grow by a few lines. The rules themselves are not among them.
+
+## Alternatives rejected
+
+- **Leave the hook asking about a push to main while away.** Closest to "as now", but the question is what stalls the run. Right if a tool could answer its own prompt with a refusal after a time.
+- **Let the hook allow more while away.** Nothing needs it: a round's push already passes. Right if a slice comes to need another harmless command that the hook asks about.
+- **A flag per project.** The owner is away from all of them at once, and would have to set each. Right if the owner starts to work in one project while another runs alone.
+- **Guess from the time since the last message.** Reading for an hour looks the same as being asleep. Right never as the only sign.
+- **An end time after which the flag lapses.** "Back around 6" is a hope, and a session would start waiting again at 6. Right if `/back` is often forgotten.
+- **A script for setting and reading the flag.** It would wrap one write, one read and one delete. Right if the file gains fields that have to be parsed.
+
+**Accepted by the owner** on 2026-12-24, in the request that asked for it. Refusing the pushes that the hook used to ask about (decision 4) is the assistant's reading of "main stays refused", and is listed for the owner in the handoff.
