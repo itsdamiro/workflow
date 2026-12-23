@@ -10,27 +10,41 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 16:50; doing: nothing, round merged: the owner approved the merge of `round/button-waits` on 2026-12-23; next: step 1 below.
-- **Active branch:** none. The next round starts from main, on its own branch. If `round/button-waits` still exists, its merge was interrupted: finish it (`CONTRIBUTING.md`, "Branching", the last item included).
-- **The live copy:** the hook, the skills, the mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). The settings backup is `settings.json.bak-1797980209`, beside the user settings.
-- **Full gates:** they run side by side and the slowest takes about 25 s. CI runs them on each push.
+- **Last active:** 2026-12-23 18:10; doing: nothing, slice closed: the server buttons are built and reviewed; next: step 1 below.
+- **Active branch:** `round/server-toggles`, cut from main, pushed. One slice, ADR 033 (proposed), criteria SRV-1 to SRV-6.
+- **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in the row above the prompt, and a press starts or stops it.
+- **The live copy:** the hook, the skills, the `ctx` mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). The new mod is not loaded anywhere yet.
+- **Full gates:** all pass on the last code commit. `scripts/gates` runs them one after another, about two minutes; started side by side by name, about 40 s.
 
 ## Next, in order
 
-1. The owner names the next round's criteria; none are waiting.
-2. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
+1. The owner's walk, below. It needs the setting change under "Waiting on the owner" first.
+2. After the walk: `/handoff full`, then the merge on the owner's word. After it, move the live copy and point the setting at both mods there (`README.md`, "Switch a project's servers on and off").
+3. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Your walk
 
-- BTN-4, in the app, in a session started after the merge: when the assistant commits a handoff in the middle of work, no **Clear and continue** button shows; after the next close it does. Nobody has seen this in the app yet.
+In a new session in a project that has a `.claude/servers.json`. The first project has one, with its web app and its Slack server. Nobody has seen the row in the app yet; the tests draw it, but not on a screen.
+
+- SRV-1: both logos show at the right end above the prompt, bright for on and grey for off, and read well in the light and the dark theme.
+- SRV-2: press the grey Slack logo; it turns bright. This connects the real bot. Press again; it goes grey.
+- SRV-3: switch Slack off in that project's settings and press its logo; it goes faint with the reason beside it.
+- SRV-4: with the web app started in a terminal, press its logo; it asks first, and "Keep it" leaves it running.
+- SRV-5: start Slack from its logo, then `/clear`; the logo is back within ten seconds, still bright.
+- SRV-6: press the arrow beside the web logo; the browser opens the app.
+- BTN-4, from the round before: when the assistant commits a handoff in the middle of work, no **Clear and continue** button shows; after the next close it does.
 
 ## Waiting on the owner
 
-- The look at the button above, whenever it next comes up. Nothing else waits.
+- A yes to add this checkout's `adapters/claude/servers` to `CLAUDE_CODE_PLUGIN_DIRS` in the user settings for the walk (a backup is made first; the value goes to the live copy after the merge).
 
 ## Decisions made
 
-- None since the merge. The choices of the button round are in ADR 028, "Amendment".
+- Three greys and no coloured dots (the owner). An error keeps a few words of its reason, because faint and grey are close.
+- Stop means Ctrl-C first, and only a server started from the button is ever killed outright.
+- The Vite logo stands for the first project's web app, whose interface is built with Vite, though the button runs the finished app.
+- Declined from the second review: rewriting a look and its merge as one step (the row could flicker), and folding a small function into the drawing (no gain).
+- The harness asks for an attribution trailer on commits; the repository's rule against it was followed.
 
 ## How to pick this up cold
 
