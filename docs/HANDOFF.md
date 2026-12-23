@@ -10,7 +10,7 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 18:54; doing: nothing, slice closed; next: the owner's walk, step 1 below.
+- **Last active:** 2026-12-23 18:59; doing: nothing, slice closed; next: the owner's walk, step 1 below.
 - **Active branch:** `round/server-toggles`, cut from main, pushed. Three slices: the buttons, the template's line about them, and their move to a widget. ADR 033 (proposed), criteria SRV-1 to SRV-6.
 - **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in a small widget at the edge of the chat, and a press starts or stops it. `/servers` brings back a widget the owner closed.
 - **The live copy:** the hook, the skills, the `ctx` mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). For the walk, the `servers` mod loads from this checkout, so keep it on the round's branch until the merge. The settings backup from before that is `settings.json.bak-1798020701`, beside the user settings.
@@ -29,7 +29,7 @@ In a new session in a project that has a `.claude/servers.json`. The first proje
 - SRV-1: the widget opens by itself, small, with both logos, and nothing is above the prompt; the logos read well in the light theme too. Close the widget: it stays closed. Type `/servers`: it is back.
 - SRV-2: press the grey Slack logo; it turns bright. This connects the real bot. Press again; it goes grey.
 - SRV-3: switch Slack off in that project's settings and press its logo; it goes faint with the reason beside it, and the reason still reads in so small a box.
-- SRV-4: with the web app started in a terminal, press its logo; it asks first, and "Keep it" leaves it running.
+- SRV-4: if the web app was started from its logo, press it to stop it, then start it in a terminal. Press its logo; it asks first, and "Keep it" leaves it running.
 - SRV-5: start Slack from its logo, then `/clear`; the logo is back within ten seconds, still bright.
 - SRV-6: press the arrow beside the web logo; the browser opens the app.
 - BTN-4, from the round before: when the assistant commits a handoff in the middle of work, no **Clear and continue** button shows; after the next close it does.
