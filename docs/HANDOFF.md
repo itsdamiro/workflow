@@ -10,7 +10,7 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 18:59; doing: nothing, slice closed; next: the owner's walk, step 1 below.
+- **Last active:** 2026-12-23 19:35; doing: the walk's first finding, the widget that did not show; next: the owner checks it again, step 1 below.
 - **Active branch:** `round/server-toggles`, cut from main, pushed. Three slices: the buttons, the template's line about them, and their move to a widget. ADR 033 (proposed), criteria SRV-1 to SRV-6.
 - **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in a small widget at the edge of the chat, and a press starts or stops it. `/servers` brings back a widget the owner closed.
 - **The live copy:** the hook, the skills, the `ctx` mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). For the walk, the `servers` mod loads from this checkout, so keep it on the round's branch until the merge. The settings backup from before that is `settings.json.bak-1798020701`, beside the user settings.
@@ -18,7 +18,7 @@ Terms:
 
 ## Next, in order
 
-1. The owner's walk, below, in a new session.
+1. The owner's walk, below, in a new session. First finding (SRV-1): in a new session the widget did not show, and `/servers` opened a tab. The tab is fixed (`/servers` closes the pane first), not yet seen in the app. Why it did not show by itself is not known: the mod had read the list. If it happens again, start at `$.ui.open`'s answer, which the mod ignores. The fix still needs its code review, and the full gates before the merge.
 2. After the walk: `/handoff full`, then the merge on the owner's word. After it, move the live copy and change the `servers` path in `CLAUDE_CODE_PLUGIN_DIRS` to the one there (`README.md`, "Switch a project's servers on and off").
 3. Bring each project from its template version to 24 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
