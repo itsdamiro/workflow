@@ -10,27 +10,24 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 16:50; doing: nothing, round merged: the owner approved the merge of `round/button-waits` on 2026-12-23; next: step 1 below.
-- **Active branch:** none. The next round starts from main, on its own branch. If `round/button-waits` still exists, its merge was interrupted: finish it (`CONTRIBUTING.md`, "Branching", the last item included).
-- **The live copy:** the hook, the skills, the mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). The settings backup is `settings.json.bak-1797980209`, beside the user settings.
-- **Full gates:** they run side by side and the slowest takes about 25 s. CI runs them on each push.
+- **Last active:** 2026-12-23 21:08; doing: nothing, round merged: the owner approved the merge of `round/server-toggles` and accepted ADR 033 on 2026-12-23; next: step 1 below.
+- **Active branch:** none. The next round starts from main, on its own branch. If `round/server-toggles` still exists, its merge was interrupted: finish it (`CONTRIBUTING.md`, "Branching", the last item included, then the `servers` path below).
+- **The live copy:** the hook, the skills, both mods (`ctx` and `servers`) and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). The two mods are named in `CLAUDE_CODE_PLUGIN_DIRS`, in the user settings; if the `servers` path there still points at this checkout, change it to the live copy.
+- **Not confirmed:** the Next.js logo in the app, which has no test either, and in the app the message for a server list that cannot be read, which has one. The owner walked the rest and reported "All passed".
+- **Full gates:** about 75 s one after the other; side by side by name is faster (`scripts/gates <name>` in parallel). CI runs them on each push.
 
 ## Next, in order
 
 1. The owner names the next round's criteria; none are waiting.
-2. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
-
-## Your walk
-
-- BTN-4, in the app, in a session started after the merge: when the assistant commits a handoff in the middle of work, no **Clear and continue** button shows; after the next close it does. Nobody has seen this in the app yet.
+2. Bring each project from its template version to 24 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Waiting on the owner
 
-- The look at the button above, whenever it next comes up. Nothing else waits.
+None.
 
 ## Decisions made
 
-- None since the merge. The choices of the button round are in ADR 028, "Amendment".
+- None since the merge. The choices of the servers round are in ADR 033.
 
 ## How to pick this up cold
 

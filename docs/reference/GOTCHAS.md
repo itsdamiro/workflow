@@ -39,16 +39,42 @@
 - **Cause:** the press handler threw, the engine skipped that hook, and the app reports a skipped handler as "not handled". The engine's notes list other causes (no press site, a stale drawing, a key mismatch), which sent the first look at the load path and at redraws. Here the cause was `$.prompt.submit({ text: '/handoff' })`: the engine refuses a prompt that begins with `/`.
 - **Do this:** run a slash command with `$.command.run({ command, args })`. To tell a skipped handler from a stale drawing, press the button inside the plugin's own test (`claude plugin test <folder>`, with `$.ui.mount` and `press`), which prints the reason the hook was skipped; the app prints none. Hide a band only after the action has not thrown.
 
+### A started server ignores Ctrl-C, but only when it is started from some places
+- **Symptom:** a server started by a script stops at once in one run, and in another it ignores SIGINT and has to be killed.
+- **Cause:** a shell starts its background jobs with SIGINT ignored, every child inherits that, and Python then does not install its own handler for it.
+- **Do this:** set SIGINT back to its default in the child before it runs, as `start` in `adapters/claude/servers/servers.py` does.
+
+### The same process has two start times
+- **Symptom:** a pid saved with its start time no longer matches, though the process is still running.
+- **Cause:** `ps -o lstart` prints local time in the local language, so the text changes with the time zone, summer time and the caller's settings.
+- **Do this:** run `ps` with `TZ=UTC` and `LC_ALL=C.UTF-8` when its times are compared. Plain `C` keeps the times steady too, but on macOS it writes a letter such as é as a code, so a command line that holds one no longer matches.
+
+### A mod's `$.session.cwd()` moves when the assistant runs `cd`
+- **Symptom:** a mod that reads the project's files works, then acts on another folder later in the session.
+- **Do this:** use `$.session.root()`, which a shell `cd` does not move.
+
 ### A mod loaded by `CLAUDE_CODE_PLUGIN_DIRS` does not show in a session that was already open
 - **Symptom:** a mod that validates and passes its tests is missing from another thread of the same app.
 - **Cause:** the variable is read from the user settings' `env` when a session starts, so a thread opened before the setting was written never loads the folder. A new thread does.
 - **Do this:** open a new session to check a mod, not the old one. Seen on 2026-10-27 with a status-line mod: a thread opened before the setting showed nothing, the next new thread showed it, so the desktop app does draw `$.ui.status`.
 
+### A mod's widget opens as a full tab in the desktop app
+- **Symptom:** a pane opened with `placement: 'widget'` appears as a tab beside the chat.
+- **Cause:** the app honours `widget` only for a pane id it does not list yet in that session. Opening an id that is still listed, even one nobody can see, gives the ordinary tab. Read in the code of app version 19.39161 and seen on 2026-12-23.
+- **The usual way to get there:** opening it at `session.start`. The app starts a session behind its start screen, which draws no widgets and uses up the request, so the pane shows up later as a tab.
+- **Not the whole story:** with both avoided it still opened as a tab on 2026-12-23. The app also makes widgets only while two switches set by Anthropic are on, so check whether the tab offers Minimize before changing the mod again.
+- **Do this:** open it for the first time a few seconds after the first `prompt.submit`. To bring one back, `$.ui.close({ id })` first, then open it.
+
+### A mod cannot draw at the top of the chat
+- **Symptom:** a plan to float something from a `BesidePrompt` cell to the top of the conversation. The API's types give `floatRows` and `floatColumns` as the reach and name no limit.
+- **Cause:** the desktop app sets the drawing's top edge at 14 lines above what is stacked on the message box and clips there. Sideways it reaches the whole width of the chat. Read in the app's code on 2026-12-23, not tried.
+- **Do this:** plan for the margins and the 14 lines above the message box only. To see whether a later version lifts it, search the app's `ion-dist.asar` for `floatRows:Math.min(`.
+
 ## 2. Recipes
 
 ### Validate and test a mod from inside a session
 - **When:** `claude` is not on the session shell's PATH (the desktop app's shell), so `claude plugin validate <folder>` and `claude plugin test <folder>` report "command not found".
-- **Do this:** for this repository's mod, `scripts/gates mod-test` finds the program itself (ADR 031). For anything else, run the app's own copy, `claude.app/Contents/MacOS/claude` under the app support folder's `claude-code/<version>/<hash>/` (the sibling `claude-code-vm` one is Linux and fails with "exec format error"). `validate` passes with an icon warning that does not matter for a local mod.
+- **Do this:** for this repository's mods, `scripts/gates mod-test servers-mod-test` finds the program itself (ADR 031). For anything else, run the app's own copy, `claude.app/Contents/MacOS/claude` under the app support folder's `claude-code/<version>/<hash>/` (the sibling `claude-code-vm` one is Linux and fails with "exec format error"). `validate` passes with an icon warning that does not matter for a local mod.
 - **In a `*.test.ts`:** register every `on(...)` hook that stands for the engine before the first call on `$`; a second `on` after the test has used `$` throws, so a case that needs a second run is its own `test`.
 
 ### `strip()` on `git status --porcelain -z` corrupts the first path

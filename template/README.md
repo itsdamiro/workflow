@@ -19,7 +19,7 @@ coding-standards/
 ├── VERSION
 ├── install.sh                 once per machine: links hook + skills, writes the Gemini command, adds the hook to ~/.claude/settings.json
 ├── adopt.sh                   per project: scaffold the template; --check reports drift. Never overwrites.
-├── CLAUDE.template.md         → <project>/CLAUDE.md  (contents page, under 40 lines)
+├── CLAUDE.template.md         → <project>/CLAUDE.md  (contents page, about 40 lines)
 ├── GEMINI.template.md         → <project>/GEMINI.md  (same, for Gemini)
 ├── CONTRIBUTING.snippet.md    → paste into <project>/CONTRIBUTING.md (the committed home of the no-trace policy)
 ├── docs/
