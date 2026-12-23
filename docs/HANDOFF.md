@@ -10,8 +10,8 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 18:15; doing: nothing, slice closed: every gate passes again and the walk's setup is checked (the mod's folder is in the settings, and the script reads both servers); next: step 1 below.
-- **Active branch:** `round/server-toggles`, cut from main, pushed. One slice, ADR 033 (proposed), criteria SRV-1 to SRV-6.
+- **Last active:** 2026-12-23 18:20; doing: nothing, slice closed: the project template now asks for the server list, and every gate passes; next: step 1 below.
+- **Active branch:** `round/server-toggles`, cut from main, pushed. Two slices, the buttons and the template's line about them, ADR 033 (proposed), criteria SRV-1 to SRV-6.
 - **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in the row above the prompt, and a press starts or stops it.
 - **The live copy:** the hook, the skills, the `ctx` mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). For the walk, the `servers` mod loads from this checkout, so keep it on the round's branch until the merge. The settings backup from before that is `settings.json.bak-1798020701`, beside the user settings.
 - **Full gates:** all pass on the last code commit. `scripts/gates` runs them one after another, about two minutes; started side by side by name, about 40 s.
@@ -20,7 +20,7 @@ Terms:
 
 1. The owner's walk, below.
 2. After the walk: `/handoff full`, then the merge on the owner's word. After it, move the live copy and change the `servers` path in `CLAUDE_CODE_PLUGIN_DIRS` to the one there (`README.md`, "Switch a project's servers on and off").
-3. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
+3. Bring each project from its template version to 24 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Your walk
 
@@ -40,9 +40,8 @@ In a new session in a project that has a `.claude/servers.json`. The first proje
 
 ## Decisions made
 
-- Three greys and no coloured dots (the owner). An error keeps a few words of its reason, because faint and grey are close.
-- Stop means Ctrl-C first, and only a server started from the button is ever killed outright.
-- The Vite logo stands for the first project's web app, whose interface is built with Vite, though the button runs the finished app.
+- Three greys and no coloured dots (the owner). An error keeps a few words of its reason, because faint and grey are close. Stop means Ctrl-C first, and only a server started from the button is ever killed outright. The Vite logo stands for the first project's web app, whose interface is built with Vite, though the button runs the finished app.
+- The new-project template (version 24) tells the assistant to write the server list once a server runs, with the command that worked. The alternative, a script that guesses it from the project's files, stays rejected (ADR 033).
 - Declined from the second review: rewriting a look and its merge as one step (the row could flicker), and folding a small function into the drawing (no gain).
 - The harness asks for an attribution trailer on commits; the repository's rule against it was followed.
 
