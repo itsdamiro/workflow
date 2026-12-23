@@ -80,7 +80,7 @@ A mod for the status line: green, yellow ("close after this slice") from 150k to
 
 ### Switch a project's servers on and off (Claude Code)
 
-A second mod draws one logo for each server a project lists, in a small widget at the edge of the chat: bright is on, grey is off, faint is an error, with the reason beside it. A press starts or stops the server, and the arrow opens its site. Close the widget and it stays closed for that session; `/servers` brings it back. Servers keep running after `/clear` and after the session ends. Load it like the mod above, with both folders in `CLAUDE_CODE_PLUGIN_DIRS`, separated by a colon: `adapters/claude/ctx` and `adapters/claude/servers`. The list is `.claude/servers.json` in the project, which is not committed:
+A second mod draws one logo for each server a project lists, at the bottom of the chat beside the left side panel: bright is on, grey is off, faint is an error. A click starts or stops the server, and the arrow opens its site; a start that fails says why in a short message. The logos stand in the empty margin of the desktop app, so a narrow window shows none. Servers keep running after `/clear` and after the session ends. Load it like the mod above, with both folders in `CLAUDE_CODE_PLUGIN_DIRS`, separated by a colon: `adapters/claude/ctx` and `adapters/claude/servers`. The list is `.claude/servers.json` in the project, which is not committed:
 
 ```json
 [
@@ -89,7 +89,7 @@ A second mod draws one logo for each server a project lists, in a small widget a
 ]
 ```
 
-`logo` is `nextjs`, `vite` or `slack`; anything else draws a plain server. Leave out `port` for a server that has none, and `cwd` for one that starts in the project's folder. The same from a terminal, or for another tool:
+`logo` is `nextjs`, `vite` or `slack`; anything else draws a plain server (`make_shapes.py` adds one). Leave out `port` for a server that has none, and `cwd` for one that starts in the project's folder. The same from a terminal, or for another tool:
 
 ```bash
 python3 adapters/claude/servers/servers.py <project folder> status   # or: start <name>, stop <name> [--any], open <name>
