@@ -10,7 +10,7 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 18:20; doing: nothing, slice closed: the project template now asks for the server list, and every gate passes; next: step 1 below.
+- **Last active:** 2026-12-23 18:40; doing: waiting for the owner's answer on the widget trial, in the middle of a slice; next: step 1 below.
 - **Active branch:** `round/server-toggles`, cut from main, pushed. Two slices, the buttons and the template's line about them, ADR 033 (proposed), criteria SRV-1 to SRV-6.
 - **What it is:** a second mod, `adapters/claude/servers`. It draws a logo for each server a project lists, in the row above the prompt, and a press starts or stops it.
 - **The live copy:** the hook, the skills, the `ctx` mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). For the walk, the `servers` mod loads from this checkout, so keep it on the round's branch until the merge. The settings backup from before that is `settings.json.bak-1798020701`, beside the user settings.
@@ -18,15 +18,16 @@ Terms:
 
 ## Next, in order
 
-1. The owner's walk, below.
-2. After the walk: `/handoff full`, then the merge on the owner's word. After it, move the live copy and change the `servers` path in `CLAUDE_CODE_PLUGIN_DIRS` to the one there (`README.md`, "Switch a project's servers on and off").
-3. Bring each project from its template version to 24 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
+1. **The row takes too much space** (the owner, first look): they asked for the logos at the top of the chat. A mod has no place in the top bar. The candidate is a pane opened with `placement: 'widget'`: it takes the logos and buttons, but the app picks its edge, and its API notes say clicks may not reach it. A trial with pretend servers, `servers-widget-trial`, is in the `dev-mods` folder of Claude's config, outside this repository. Ask the owner where it shows, whether a press on Slack turns it bright, and whether it can be dragged. If presses work and the spot suits, move the real logos there, amend ADR 033 and SRV-1, and drop the row. If not, keep the row and look for a slimmer one; `BesidePrompt` takes only text and boxes, no logos. Delete the trial after.
+2. The owner's walk, below, once the place is settled.
+3. After the walk: `/handoff full`, then the merge on the owner's word. After it, move the live copy and change the `servers` path in `CLAUDE_CODE_PLUGIN_DIRS` to the one there (`README.md`, "Switch a project's servers on and off").
+4. Bring each project from its template version to 24 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Your walk
 
-In a new session in a project that has a `.claude/servers.json`. The first project has one, with its web app and its Slack server. Nobody has seen the row in the app yet; the tests draw it, but not on a screen.
+In a new session in a project that has a `.claude/servers.json`. The first project has one, with its web app and its Slack server. The owner has seen the row in the dark theme: both logos show, the web app bright and Slack grey.
 
-- SRV-1: both logos show at the right end above the prompt, bright for on and grey for off, and read well in the light and the dark theme.
+- SRV-1: the logos read well in the light theme too.
 - SRV-2: press the grey Slack logo; it turns bright. This connects the real bot. Press again; it goes grey.
 - SRV-3: switch Slack off in that project's settings and press its logo; it goes faint with the reason beside it.
 - SRV-4: with the web app started in a terminal, press its logo; it asks first, and "Keep it" leaves it running.
@@ -36,14 +37,13 @@ In a new session in a project that has a `.claude/servers.json`. The first proje
 
 ## Waiting on the owner
 
-- The walk above. Nothing else waits.
+- What the widget trial does (step 1), then the walk above.
 
 ## Decisions made
 
 - Three greys and no coloured dots (the owner). An error keeps a few words of its reason, because faint and grey are close. Stop means Ctrl-C first, and only a server started from the button is ever killed outright. The Vite logo stands for the first project's web app, whose interface is built with Vite, though the button runs the finished app.
 - The new-project template (version 24) tells the assistant to write the server list once a server runs, with the command that worked. The alternative, a script that guesses it from the project's files, stays rejected (ADR 033).
 - Declined from the second review: rewriting a look and its merge as one step (the row could flicker), and folding a small function into the drawing (no gain).
-- The harness asks for an attribution trailer on commits; the repository's rule against it was followed.
 
 ## How to pick this up cold
 
