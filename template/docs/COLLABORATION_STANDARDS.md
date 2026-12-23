@@ -31,10 +31,12 @@ Ask, and wait for a yes, before:
 - proposing a new concept note for the vault, on a project that syncs to one (`docs/VAULT_CONVENTIONS.md`)
 - building something visual whose mock they have not seen (`docs/CLOSING_A_SLICE.md`, step 1)
 - rewriting git history
-- merging to main, or committing or pushing to it (on a round's own branch both are part of the slice, though the git-safety hook may still ask)
+- merging to main, or committing or pushing to it (on a round's own branch both are part of the slice, though the git-safety hook asks about any push but the plain one)
 - acting on a reference the files and the recent conversation can't resolve ("fix this" with no clear "this")
 
 Everything else: decide, act, and log it. Each judgment call gets one line under "Decisions made" in `docs/HANDOFF.md`: what was chosen and what the alternative was. If it outlives the slice, it also goes in the slice's decision record. The owner reviews the list at close and can reverse any line.
+
+The owner may be away (ADR 026 of the workflow repository). At the start of a session, at every slice boundary and before any question, run `cat "${WORKFLOW_AWAY_FILE:-$HOME/.config/workflow/away}"`. No such file: the owner is there. If it exists, do not ask: read the procedure it names and work by that.
 
 When a question is needed, ask it once, give a recommendation with the reason, and put the questions for a task in one message.
 

@@ -4,7 +4,7 @@
 
 ## Now
 
-- **Last active:** [time, e.g. 2026-01-15 14:20]; doing: [step]; next: [exact next step] *(the heartbeat: rewrite it at every commit, gate run, review and merge, and before stopping for any reason)*
+- **Last active:** [time, e.g. 2026-01-15 14:20]; doing: [step]; next: [exact next step] *(the heartbeat: rewrite it at every commit, gate run, review and merge, and before stopping for any reason; while the owner is away it ends with "Owner away since [time]")*
 - **Active branch:** `round/<n>` [main's copy is how a new session finds it; the round's last handoff writes "`round/7` until it is merged, then `round/8`", or "then none"]
 - **Working on:** [one line: the slice or task, and its decision record]
 - **Done when:** [the acceptance check, one line]
@@ -32,9 +32,15 @@
 - [a decision only the owner can make, with the options and your recommendation]
 - None. *(Write "None." when there is nothing: an empty section reads as forgotten.)*
 
+## Parked for the owner
+
+*(Only for what came up while the owner was away, ADR 026 of the workflow repository; delete the section when it is empty.)*
+
+- [a question from the ask-list that nobody could answer: the options, your recommendation, and what waits for it. `/back` reports it; it leaves once answered]
+
 ## Decisions made
 
-- [one line per judgment call made without asking: what was chosen, and the alternative. The owner reviews these at the close and accepts or reverses each; a line stays until they have answered (ADR 021 of the workflow repository).]
+- [one line per judgment call made without asking: what was chosen, and the alternative; marked "(away)" if the owner was away. The owner reviews these at the close and accepts or reverses each; a line stays until they have answered (ADR 021 of the workflow repository).]
 - None.
 
 ## New since the last handoff

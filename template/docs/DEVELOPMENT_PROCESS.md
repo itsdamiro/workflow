@@ -98,7 +98,7 @@ A round lives on its own branch, `round/<n>` or `round/<name>`, cut from main. E
 
 **Why:** work that exists on one machine is lost with that machine, and a second clone or a scratch folder on the same disk is no safer. Pushing every slice fixes that, and the branch makes it harmless: nothing anyone relies on has moved. The owner's decision moves to the one place where it matters.
 
-A git hook may still ask the owner to confirm a push. That is the hook doing its job, not a question about the work.
+A git hook may still ask the owner to confirm a push, or refuse it while they are away (section 11). That is the hook doing its job, not a question about the work.
 
 ## 9. The handoff and the owner's walk
 
@@ -131,6 +131,10 @@ Traps and recipes that belong to one project go in `docs/reference/GOTCHAS.md`. 
 Few things do, and they are listed in one place: [COLLABORATION_STANDARDS.md](COLLABORATION_STANDARDS.md), "When to ask", plus "Owner decides" in the project's contents page. Merging to main, a new dependency, a visual design not yet seen as a mock, and a change to an accepted record are on it. Everything else is decided, done and logged as one line under "Decisions made" in the handoff, with the alternative (ADR 021).
 
 **Why:** a question stops the work until it is answered, and most of the answers were yes. Logging keeps the owner's say and moves it to the walk, where the decisions can be read together, next to the result. The cost is that a wrong call is found after it was built, which is acceptable because slices are small and easy to reverse.
+
+When the owner leaves, they type `/away`, with a note if they like, and `/back` when they return (`docs/sop/away.md`, ADR 026). In between, no session on the machine waits on a question. What is not on the list is decided and logged as usual; what is on it is parked in the handoff with a recommendation, and the work goes on with the next item. `/back` gives a short report: what was done, which decisions to confirm or reverse, and which questions were parked.
+
+**Why:** a session cannot tell whether anyone is there. Without a sign it either waits all night on one question or guesses at something that was the owner's to decide. The sign is for the owner to give, because an hour of reading and an hour of sleep look the same from inside a session.
 
 ## 12. How long things take, and what makes a round slow
 
