@@ -34,8 +34,11 @@ async function refresh($: EngineInterface) {
 
 const BUSY = ['pending', 'running', 'waiting']
 
-// The handoff is the last thing committed, nothing changed since, this session wrote it, and no subagent is
-// still at work (ADR 028). A check that cannot run, or takes too long, is a no.
+// What the "Last active" line of a handoff says once its slice is closed or its round merged (docs/COLLABORATION_STANDARDS.md).
+const CLOSED = /\*\*Last active:\*\*[^;]*; doing: nothing, [\w-]+ (closed|merged)\b/
+
+// The handoff is the last thing committed, nothing changed since, this session wrote it, it says the slice is
+// closed, and no subagent is still at work (ADR 028). A check that cannot run, or takes too long, is a no.
 async function isHandedOff($: EngineInterface) {
   // These run unasked, so they must not take the index lock from a git command of the owner's.
   const git = (...args: string[]) => $.process.run(['git', '--no-optional-locks', ...args], { timeoutMs: 3000 })
@@ -48,7 +51,8 @@ async function isHandedOff($: EngineInterface) {
     if (last.exitCode !== 0 || !sha) return false
     const { startedAt } = await $.session.usage()
     if (Number(seconds) * 1000 <= startedAt) return false // also what keeps the button away after a /clear
-    return (await git('diff', '--quiet', sha, 'HEAD')).exitCode === 0
+    if ((await git('diff', '--quiet', sha, 'HEAD')).exitCode !== 0) return false
+    return CLOSED.test((await git('show', 'HEAD:docs/HANDOFF.md')).stdout)
   } catch {
     return false
   }
