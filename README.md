@@ -80,7 +80,7 @@ A mod for the status line: green, yellow ("close after this slice") from 150k to
 
 ### Switch a project's servers on and off (Claude Code)
 
-A second mod draws one logo for each server a project lists, at the bottom of the chat beside the left side panel: bright is on, grey is off, faint is an error. A click starts or stops the server, and the arrow opens its site; a start that fails says why in a short message. The logos stand in the empty margin of the desktop app, so a narrow window shows none. Servers keep running after `/clear` and after the session ends. Load it like the mod above, with both folders in `CLAUDE_CODE_PLUGIN_DIRS`, separated by a colon: `adapters/claude/ctx` and `adapters/claude/servers`. The list is `.claude/servers.json` in the project, which is not committed:
+A second mod draws one logo for each server a project lists, at the bottom of the chat beside the left side panel: bright is on, grey is off, faint is an error. A click starts or stops the server, and the arrow opens its site; a server that fails to start, or ends by itself later, says why in a short message, and so does a list that cannot be read. The logos stand in the empty margin of the desktop app, so a narrow window shows none. Servers keep running after `/clear` and after the session ends. Load it like the mod above, with both folders in `CLAUDE_CODE_PLUGIN_DIRS`, separated by a colon: `adapters/claude/ctx` and `adapters/claude/servers`. The list is `.claude/servers.json` in the project, which is not committed:
 
 ```json
 [

@@ -13,6 +13,7 @@ const STOP = 'Stop it'
 const busy = new Set<string>() // the servers whose press is being carried out
 let presses = 0 // presses begun and ended, so a look can tell that its answer is out of date
 let isListed = false // kept here too, as a cleared session may forget its state
+let complaint = '' // why the list could not be read, once that has been said
 
 // Everything is done by servers.py; each of its commands answers with the state of every server.
 async function run($: EngineInterface, args: string[]): Promise<Server[]> {
@@ -21,6 +22,8 @@ async function run($: EngineInterface, args: string[]): Promise<Server[]> {
   if (done.exitCode !== 0) throw new Error(done.stderr.trim().split('\n').pop() || 'servers.py failed')
   return JSON.parse(done.stdout)
 }
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 const replace = ($: EngineInterface, server: Server) =>
   update($, list, servers => servers.map(s => (s.name === server.name ? server : s)))
@@ -32,15 +35,30 @@ async function refresh($: EngineInterface) {
   if (presses === before) {
     const shown = await read($, list)
     const servers = found.map(server => (busy.has(server.name) && shown.find(s => s.name === server.name)) || server)
-    if (JSON.stringify(shown) !== JSON.stringify(servers)) await update($, list, () => servers)
+    if (JSON.stringify(shown) === JSON.stringify(servers)) return
+    let failed: Server[] = []
+    await update($, list, last => {
+      // Compared inside the update, so that of two looks at once only the first finds it new.
+      failed = servers.filter(({ name, state }) => state === 'error' && last.some(s => s.name === name && (s.state === 'on' || s.state === 'starting')))
+      return servers
+    })
+    for (const server of failed) complain($, server, server.reason) // beside the message box is no room for words
   }
 }
 
-// A look that fails leaves the buttons as they were; a press says what is wrong.
-const look = ($: EngineInterface) => refresh($).catch(() => {})
+// A look that fails leaves the logos as they were, and a press says what is wrong. With no logo to press it is said here, once.
+async function look($: EngineInterface) {
+  try {
+    await refresh($)
+    complaint = ''
+  } catch (error) {
+    const words = messageOf(error)
+    if (!isListed && words !== complaint) $.ui.toast(words)
+    complaint = words
+  }
+}
 
-const complain = ($: EngineInterface, server: Server, error: unknown) =>
-  $.ui.toast(`${server.name}: ${error instanceof Error ? error.message : error}`)
+const complain = ($: EngineInterface, server: Server, error: unknown) => $.ui.toast(`${server.name}: ${messageOf(error)}`)
 
 async function openSite($: EngineInterface, server: Server) {
   try {
@@ -62,8 +80,7 @@ async function press($: EngineInterface, server: Server) {
     }
     await replace($, { ...server, state: isRunning ? 'stopping' : 'starting', reason: '' })
     const args = !isRunning ? ['start', server.name] : server.own ? ['stop', server.name] : ['stop', server.name, '--any']
-    const now = (await run($, args)).find(s => s.name === server.name)
-    if (now?.state === 'error') $.ui.toast(`${server.name}: ${now.reason}`) // beside the message box is no room for words
+    await run($, args) // the look below draws what came of it, and says why a start failed
   } catch (error) {
     await replace($, server)
     complain($, server, error)

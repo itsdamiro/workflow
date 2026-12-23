@@ -151,6 +151,59 @@ test('a start that fails says why', async ($, on) => {
   await chat.unmount()
 })
 
+test('a server that ends by itself later says why, once', async ($, on) => {
+  const { chat, world, look, paint } = await open($, on, [bot({ state: 'on', own: true })])
+  world.rows = [bot({ state: 'error', reason: 'the token was refused' })]
+  await look()
+  await look()
+  expect([world.toasts, await paint(0)]).toEqual([['Slack: the token was refused'], 'promptBorder'])
+  await chat.unmount()
+})
+
+test('two looks that find the same failure say it once', async ($, on) => {
+  const { chat, world, look, settle } = await open($, on, [bot({ state: 'on', own: true })])
+  const finish: (() => void)[] = []
+  world.duringLook = () => new Promise<void>(resolve => finish.push(resolve))
+  world.rows = [bot({ state: 'error', reason: 'the token was refused' })]
+  await look()
+  await look()
+  expect(finish.length).toBe(2)
+  finish.forEach(end => end())
+  await settle()
+  expect(world.toasts).toEqual(['Slack: the token was refused'])
+  await chat.unmount()
+})
+
+test('a failure from before this session is not said again', async ($, on) => {
+  const { chat, world } = await open($, on, [bot({ state: 'error', reason: 'old news' })])
+  expect(world.toasts).toEqual([])
+  await chat.unmount()
+})
+
+test('a server that is stopped elsewhere, next to one that failed before, says nothing', async ($, on) => {
+  const old = bot({ state: 'error', reason: 'old news' })
+  const { chat, world, look, paint } = await open($, on, [web({ state: 'on' }), old])
+  world.rows = [web(), old]
+  await look()
+  expect([world.toasts, await paint(0)]).toEqual([[], 'subtle'])
+  await chat.unmount()
+})
+
+test('a list that cannot be read is said once while there is no logo to press, and again after a repair', async ($, on) => {
+  const { chat, world, look } = await open($, on, [])
+  const broken = 'servers.json: two servers have the same name'
+  world.error = broken
+  await look()
+  await look()
+  expect(world.toasts).toEqual([broken])
+  world.error = ''
+  await look()
+  world.error = broken
+  await look()
+  expect(world.toasts).toEqual([broken, broken])
+  await chat.unmount()
+})
+
 test('a logo that is not known draws the plain one, whatever its name', async ($, on) => {
   const { chat, boxes } = await open($, on, [bot({ logo: 'constructor' }), bot({ name: 'b', logo: '' }), bot({ name: 'c' })])
   const [odd, none, slack] = [await boxes(0), await boxes(1), await boxes(2)].map(all => all.map((box: any) => JSON.stringify(box.props)).join(' '))
