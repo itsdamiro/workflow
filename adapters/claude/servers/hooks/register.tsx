@@ -9,26 +9,31 @@ const list = atom({ plugin: 'servers', key: 'list' } as const, [])
 const LOOK_EVERY_MS = 10000
 const STOP = 'Stop it'
 
-let isBusy = false // a press is being carried out, and it reports the state itself
+const busy = new Set<string>() // the servers whose press is being carried out
+let presses = 0 // presses begun and ended, so a look can tell that its answer is out of date
+let isListed = false // kept here too, as a cleared session may forget its state
 
 // Everything is done by servers.py; each of its commands answers with the state of every server.
 async function run($: EngineInterface, args: string[]): Promise<Server[]> {
-  const folder = await $.session.cwd()
+  const folder = await $.session.root() // not cwd: a `cd` of the assistant's must not change the project
   const done = await $.process.run(['python3', `${$.plugin.root}/servers.py`, folder, ...args], { timeoutMs: 60000 })
   if (done.exitCode !== 0) throw new Error(done.stderr.trim().split('\n').pop() || 'servers.py failed')
   return JSON.parse(done.stdout)
 }
 
-async function show($: EngineInterface, servers: Server[]) {
-  if (JSON.stringify(await read($, list)) !== JSON.stringify(servers)) await update($, list, () => servers)
-}
+const replace = ($: EngineInterface, server: Server) =>
+  update($, list, servers => servers.map(s => (s.name === server.name ? server : s)))
 
 // A look that fails leaves the buttons as they were; a press says what is wrong.
 async function look($: EngineInterface) {
-  if (isBusy) return
+  const before = presses
   try {
-    const servers = await run($, ['status'])
-    if (!isBusy) await show($, servers)
+    const found = await run($, ['status'])
+    if (presses !== before) return
+    isListed = found.length > 0
+    const shown = await read($, list)
+    const servers = found.map(server => (busy.has(server.name) && shown.find(s => s.name === server.name)) || server)
+    if (JSON.stringify(shown) !== JSON.stringify(servers)) await update($, list, () => servers)
   } catch {}
 }
 
@@ -44,22 +49,24 @@ async function openSite($: EngineInterface, server: Server) {
 }
 
 async function press($: EngineInterface, server: Server) {
-  if (isBusy) return
-  isBusy = true
+  if (busy.has(server.name)) return
+  busy.add(server.name)
+  presses += 1
   try {
     const isRunning = server.state === 'on' || server.state === 'starting'
     if (isRunning && !server.own) {
       const answer = await $.ui.ask(`${server.name} was not started from here. Stop it?`, [STOP, 'Keep it']).catch(() => '')
       if (answer !== STOP) return
     }
-    const passing = isRunning ? 'stopping' : 'starting'
-    await update($, list, servers => servers.map(s => (s.name === server.name ? { ...s, state: passing, reason: '' } : s)))
+    await replace($, { ...server, state: isRunning ? 'stopping' : 'starting', reason: '' })
     const args = !isRunning ? ['start', server.name] : server.own ? ['stop', server.name] : ['stop', server.name, '--any']
-    await show($, await run($, args))
+    await run($, args)
   } catch (error) {
+    await replace($, server)
     complain($, server, error)
   } finally {
-    isBusy = false
+    busy.delete(server.name)
+    presses += 1
     await look($)
   }
 }
@@ -67,7 +74,7 @@ async function press($: EngineInterface, server: Server) {
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     $.clock.every(LOOK_EVERY_MS, async () => {
-      if ((await read($, list)).length) await look($)
+      if (isListed) await look($)
     })
     void look($)
     return next(e)

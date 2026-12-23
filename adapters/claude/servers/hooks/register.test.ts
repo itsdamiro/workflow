@@ -6,9 +6,10 @@ const web = (change: Partial<Row> = {}): Row => ({ name: 'Web app', logo: 'vite'
 const bot = (change: Partial<Row> = {}): Row => ({ name: 'Slack', logo: 'slack', port: null, state: 'off', own: false, reason: '', ...change })
 
 async function open($: any, on: any, rows: Row[], options: { surface?: string; props?: object; answer?: string } = {}) {
-  const world = { rows, calls: [] as string[], asked: 0, toasts: [] as string[], error: '', during: async () => {} }
+  const world = { rows, calls: [] as string[], looks: 0, asked: 0, toasts: [] as string[], error: '', during: async () => {}, duringLook: async () => {} }
   const clock = mock.clock(on)
-  on('session.cwd', () => ({ value: '/project' }))
+  on('session.root', () => ({ value: '/project' }))
+  on('session.cwd', () => ({ value: '/where/the/shell/went' }))
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
   on('turn.complete', () => ({ text: '' }))
   on('ui.toast', (_: unknown, e: { text: string }) => {
@@ -24,11 +25,16 @@ async function open($: any, on: any, rows: Row[], options: { surface?: string; p
   on('process.run', async (_: unknown, e: { argv: readonly string[] }) => {
     const [python, script, folder, ...args] = e.argv
     expect([python, script.endsWith('/servers.py'), folder]).toEqual(['python3', true, '/project'])
-    if (args[0] !== 'status') {
+    const rows = world.rows // as they are when it is asked, however late the answer
+    if (args[0] === 'status') {
+      world.looks += 1
+      await world.duringLook()
+    }
+    else {
       world.calls.push(args.join(' '))
       await world.during()
     }
-    const answer = { stdout: JSON.stringify(world.rows), stderr: world.error, isStdoutTruncated: false, isStderrTruncated: false }
+    const answer = { stdout: JSON.stringify(args[0] === 'status' ? rows : world.rows), stderr: world.error, isStdoutTruncated: false, isStderrTruncated: false }
     return { value: { ...answer, exitCode: world.error ? 1 : 0 } }
   })
   await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' })
@@ -120,10 +126,26 @@ for (const [answer, calls] of [['Stop it', ['stop Slack --any']], ['Keep it', []
   })
 }
 
-test('a second press while the first is carried out does nothing', async ($, on) => {
+test('a second press on a server while the first is carried out does nothing', async ($, on) => {
   const { band, world } = await open($, on, [web(), bot()])
-  await Promise.all([band.press({ key: 'Web app' }), band.press({ key: 'Slack' })])
-  expect(world.calls.length).toBe(1)
+  await Promise.all([band.press({ key: 'Web app' }), band.press({ key: 'Web app' })])
+  expect(world.calls).toEqual(['start Web app'])
+  await band.unmount()
+})
+
+test('a server that is slow to start does not hold up another, and stays marked', async ($, on) => {
+  const { band, world } = await open($, on, [web(), bot()])
+  let finish = () => {}
+  world.during = () => new Promise<void>(resolve => (finish = resolve))
+  const slow = band.press({ key: 'Web app' })
+  for (let tries = 0; !world.calls.length && tries < 1000; tries += 1) await Promise.resolve()
+  world.during = async () => {}
+  await band.press({ key: 'Slack' })
+  expect(world.calls).toEqual(['start Web app', 'start Slack'])
+  expect(await band.find({ type: 'Text', text: 'starting…' })).toBeDefined()
+  finish()
+  await slow
+  expect(await band.find({ type: 'Text', text: 'starting…' })).toBeUndefined()
   await band.unmount()
 })
 
@@ -143,6 +165,7 @@ test('a script that fails is said, and the buttons stay as they were', async ($,
   await band.press({ key: 'Web app-open' })
   await band.press({ key: 'Web app' })
   expect(world.toasts).toEqual(Array(2).fill('Web app: servers.json: two servers have the same name'))
+  expect(await strength(0)).toBe('1')
   await band.unmount()
 })
 
@@ -159,6 +182,34 @@ test('a server started elsewhere shows by itself within ten seconds', async ($, 
   await $.session.start({ cwd: '/project', source: 'startup' })
   world.rows = [web({ state: 'on' })]
   await clock.advance(10000)
+  expect(await strength(0)).toBe('1')
+  await band.unmount()
+})
+
+test('the row comes back by itself when a clear has emptied the state', async ($, on) => {
+  let isForgotten = false
+  on('state.get', async (_: unknown, e: any, next: any) => (isForgotten ? { value: { value: undefined, version: 0 } } : next(e)))
+  const { band, world, clock } = await open($, on, [web()])
+  await $.session.start({ cwd: '/project', source: 'startup' })
+  isForgotten = true
+  world.looks = 0
+  await clock.advance(10000)
+  expect(world.looks).toBe(1)
+  await band.unmount()
+})
+
+test('a look that a press overtook does not put the old state back', async ($, on) => {
+  const { band, world, look, clock, strength } = await open($, on, [web()])
+  let finish = () => {}
+  world.duringLook = () => new Promise<void>(resolve => (finish = resolve))
+  await look()
+  world.duringLook = async () => {}
+  world.during = async () => {
+    world.rows = [web({ state: 'on', own: true })]
+  }
+  await band.press({ key: 'Web app' })
+  finish()
+  await clock.advance(0)
   expect(await strength(0)).toBe('1')
   await band.unmount()
 })

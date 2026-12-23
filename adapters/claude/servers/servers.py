@@ -50,13 +50,21 @@ def load(root):
 
 
 def ps(*args):
-    return subprocess.run(["ps", *args], capture_output=True, text=True).stdout
+    # Start times are compared as text, so they must not follow the time zone or the language of whoever asks.
+    env = {**os.environ, "TZ": "UTC", "LC_ALL": "C"}
+    return subprocess.run(["ps", *args], capture_output=True, text=True, errors="replace", env=env).stdout
 
 
 def started_at(pid):
     """When `pid` started, or "" when it is not running. With the pid it names one process, as a pid is used again."""
     state, _, start = ps("-o", "stat=,lstart=", "-p", str(pid)).strip().partition(" ")
     return "" if state.startswith("Z") else start.strip()
+
+
+def is_group_alive(pid):
+    """Whether anything still runs in the process group that `pid` leads or led."""
+    rows = (row.split() for row in ps("-ax", "-o", "pgid=,stat=").splitlines())
+    return any(group == str(pid) and not state.startswith("Z") for group, state in rows)
 
 
 def is_inside(pid, root):
@@ -81,9 +89,13 @@ def find_elsewhere(root, server):
         out = subprocess.run(["lsof", "-nP", f"-tiTCP:{server['port']}", "-sTCP:LISTEN"], capture_output=True, text=True).stdout
         pids = [int(pid) for pid in out.split()]
     else:
-        ending = re.compile(r"(^|[/ ])" + re.escape(command_name(server)) + "$")
-        rows = (row.strip().partition(" ") for row in ps("-axww", "-o", "pid=,command=").splitlines())
-        pids = [int(pid) for pid, _, command in rows if ending.search(command.strip())]
+        program, *words = command_name(server).split(" ")
+        # Python on macOS shows itself as ".../MacOS/Python", whatever name it was started by.
+        name = r"[Pp]ython[\d.]*" if re.fullmatch(r"python[\d.]*", program) else re.escape(program)
+        ending = re.compile(rf"(^|[/ ]){name}{re.escape(''.join(' ' + word for word in words))}$")
+        rows = [row.split(None, 2) for row in ps("-axww", "-o", "pid=,ppid=,command=").splitlines()]
+        found = {int(row[0]): int(row[1]) for row in rows if len(row) == 3 and ending.search(row[2].strip())}
+        pids = [pid for pid in found if pid not in found.values()]  # `sh -c "... bot"` ends alike: take what it started
     return next((pid for pid in pids if pid != os.getpid() and is_inside(pid, root)), None)
 
 
@@ -141,7 +153,7 @@ def look(root, server):
     """(state, own, reason, pid) of one server, now."""
     record = Record(root, server["name"])
     known = record.read()
-    if known.get("pid") and started_at(known["pid"]) == known["start"]:
+    if known.get("start") and started_at(known["pid"]) == known["start"]:  # no start time: it was gone before we looked
         is_ready = not server.get("port") or answers(server["port"])
         return ("on" if is_ready else "starting"), True, "", known["pid"]
     pid = find_elsewhere(root, server)
@@ -188,15 +200,19 @@ def stop(root, server, is_any):
         if not own and not is_any:
             return
         born = started_at(pid)
+
+        def is_alive():  # of its own servers the whole group: npm goes at once and leaves the server it started
+            return is_group_alive(pid) if own else started_at(pid) == born
+
         send = os.killpg if own else os.kill  # its own process group, or the one process of somebody else's
         # Ctrl-C lets a server close its connections; a second one tells most to stop waiting for them.
         for sign in (signal.SIGINT, signal.SIGINT, signal.SIGTERM, *([signal.SIGKILL] if own else [])):
-            with contextlib.suppress(ProcessLookupError):
+            with contextlib.suppress(ProcessLookupError, PermissionError):  # macOS refuses a group that has just ended
                 send(pid, sign)
             deadline = time.monotonic() + STOP_SECONDS
-            while time.monotonic() < deadline and started_at(pid) == born:
+            while time.monotonic() < deadline and is_alive():
                 time.sleep(0.1)
-            if started_at(pid) != born:
+            if not is_alive():
                 return record.forget()
 
 

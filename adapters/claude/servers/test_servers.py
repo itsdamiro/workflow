@@ -123,6 +123,50 @@ class Servers(unittest.TestCase):
         self.write("bot", "import time; time.sleep(60)")
         self.assertEqual(self.run_it("start", "Bot")["Bot"]["state"], "on")
 
+    def test_a_server_that_is_gone_at_once_is_an_error(self):
+        (self.root / "bot").write_text("#!/bin/sh\necho token missing\nexit 1\n")
+        with mock.patch.object(servers, "started_at", side_effect=lambda pid: "boot" if pid == 1 else ""), \
+                mock.patch.dict(os.environ, {"SERVERS_STATE": str(self.state)}):
+            servers.start(self.root, self.servers[1])
+            self.assertEqual(servers.look(self.root, self.servers[1])[::2], ("error", "token missing"))
+
+    def test_a_record_holds_in_another_time_zone_and_language(self):
+        self.run_it("start", "Bot")
+        with mock.patch.dict(os.environ, {"TZ": "Asia/Tokyo", "LC_ALL": "fr_FR.UTF-8"}):
+            self.assertTrue(self.run_it("status")["Bot"]["own"])
+
+    def test_what_a_wrapper_started_is_stopped_with_it(self):
+        self.write("bot", "import signal,time; signal.signal(signal.SIGINT, signal.SIG_IGN); open('ready', 'w').close(); time.sleep(60)")
+        self.write("npm", "import os,signal,subprocess\nsignal.signal(signal.SIGINT, lambda *_: os._exit(0))\nsubprocess.run(['./bot', 'inner'])")
+        self.servers[1]["command"] = ["./npm"]
+        self.save()
+        self.run_it("start", "Bot")
+        self.wait_for((self.root / "ready").exists)
+        pid = self.pid_of("Bot")
+        self.assertEqual(self.run_it("stop", "Bot")["Bot"]["state"], "off")
+        self.assertFalse(servers.is_group_alive(pid))
+
+    def test_a_group_that_has_just_ended_is_no_error(self):
+        self.run_it("start", "Bot")
+        pid = self.pid_of("Bot")
+        self.addCleanup(os.killpg, pid, signal.SIGKILL)
+        with mock.patch.object(servers.os, "killpg", side_effect=PermissionError), mock.patch.object(servers, "STOP_SECONDS", 0), \
+                mock.patch.object(servers, "is_group_alive", return_value=False), mock.patch.dict(os.environ, {"SERVERS_STATE": str(self.state)}):
+            servers.stop(self.root, self.servers[1], False)
+        self.assertIsNone(self.pid_of("Bot"))
+
+    def test_a_python_program_started_by_hand_shows(self):
+        self.servers[1]["command"] = ["python3", "bot", "serve"]
+        self.save()
+        self.by_hand(sys.executable, "bot", "serve")
+        self.wait_for(lambda: self.run_it("status")["Bot"]["state"] == "on")
+
+    def test_the_server_is_taken_and_not_the_shell_around_it(self):
+        shell = self.by_hand("sh", "-c", "./bot serve; : ./bot serve")
+        with mock.patch.dict(os.environ, {"SERVERS_STATE": str(self.state)}):
+            self.wait_for(lambda: servers.find_elsewhere(self.root, self.servers[1]) not in (None, shell.pid))
+            os.kill(servers.find_elsewhere(self.root, self.servers[1]), signal.SIGKILL)
+
     def test_a_server_that_dies_later_is_an_error(self):
         self.run_it("start", "Bot")
         os.kill(self.pid_of("Bot"), signal.SIGKILL)
