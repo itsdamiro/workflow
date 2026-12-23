@@ -10,32 +10,27 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-23 16:48; doing: the owner's walk of `round/button-waits`: BTN-4 is built, reviewed twice, committed and pushed; next: the owner says whether to merge.
-- **Active branch:** `round/button-waits` until it is merged, then none. It holds one criterion, BTN-4 (ADR 028, amendment): the **Clear and continue** button waits until the handoff says the slice is closed.
-- **Merged:** `round/live-copy`, on the owner's word on 2026-12-23, and the live copy moved to that merge. The hook, the skills and the scripts of that round are in use.
-- **The live copy:** the hook, the skills, the mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030), so this round's button is in use only after its merge and the step after it. The settings backup is `settings.json.bak-1797980209`, beside the user settings.
+- **Last active:** 2026-12-23 16:50; doing: nothing, round merged: the owner approved the merge of `round/button-waits` on 2026-12-23; next: step 1 below.
+- **Active branch:** none. The next round starts from main, on its own branch. If `round/button-waits` still exists, its merge was interrupted: finish it (`CONTRIBUTING.md`, "Branching", the last item included).
+- **The live copy:** the hook, the skills, the mod and the Gemini command load from `../workflow-live`, a worktree on main (ADR 030). The settings backup is `settings.json.bak-1797980209`, beside the user settings.
 - **Full gates:** they run side by side and the slowest takes about 25 s. CI runs them on each push.
 
 ## Next, in order
 
-1. The owner says whether to merge `round/button-waits` ("Your walk"). The merge is a merge commit; it is done when main is pushed and the branch is deleted locally and on GitHub (`CONTRIBUTING.md`, "Branching"). Do not merge before that word.
-2. After the merge, move the live copy: `CONTRIBUTING.md`, "Branching", last item.
-3. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
+1. The owner names the next round's criteria; none are waiting.
+2. Bring each project from its template version to 23 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Your walk
 
-- BTN-4, before the merge: ask the assistant to run `adapters/claude/ctx/run_tests.sh`. Expect every line to pass, "no button: a pause for an answer" and "no button: a handoff that names a step in progress" among them.
-- BTN-4, in the app, after the merge and the move of the live copy, in a new session: when the assistant commits a handoff in the middle of work, no **Clear and continue** button shows; after the next close it does. Nobody has seen this in the app yet.
+- BTN-4, in the app, in a session started after the merge: when the assistant commits a handoff in the middle of work, no **Clear and continue** button shows; after the next close it does. Nobody has seen this in the app yet.
 
 ## Waiting on the owner
 
-- The merge of `round/button-waits`: step 1 above. Recommended: merge, because the two sides of the rule are tested and a miss costs only a typed `/clear`.
-- Accept or reverse the lines under "Decisions made". Recommended: accept them.
+- The look at the button above, whenever it next comes up. Nothing else waits.
 
 ## Decisions made
 
-- BTN-4: the button accepts "doing: nothing,", one word, then "closed" or "merged". The alternative, the exact words "slice closed", would have hidden it in projects that name the slice there ("R1-02 closed").
-- BTN-4: declined from the review, a hint about the closing words in the handoff template: the standards file that travels with it already gives them, and a change there means a new template version for every project.
+- None since the merge. The choices of the button round are in ADR 028, "Amendment".
 
 ## How to pick this up cold
 
