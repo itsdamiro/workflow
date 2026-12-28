@@ -10,19 +10,18 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-29 04:50; doing: nothing, slice closed: a second `/away` keeps the first time (ADR 026, AWAY-6); next: step 1 below
-- **Active branch:** `round/away-first-time`, one slice so far, not merged.
-- **What the round brings:** `/away` typed while a flag is set keeps the first time and replaces the note. A gate, `away-test`, runs the command as it stands in `docs/sop/away.md`. No change to the template, so its version stays 27.
-- **The live copy:** the hook, the skills, both mods (`ctx` and `servers`) and the Gemini commands load from `../workflow-live`, a worktree on main (ADR 030). It holds the previous round, so the away display is there for new sessions; this round's change is in use only after its merge.
+- **Last active:** 2026-12-29 06:10; doing: nothing, round merged: the owner approved the merge of `round/away-first-time` (ADR 026, AWAY-6) on 2026-12-29; next: step 1 below
+- **Active branch:** none. The next round starts from main, on its own branch. If `round/away-first-time` still exists, its merge was interrupted: finish it (`CONTRIBUTING.md`, "Branching", the last item included).
+- **What the round brought:** `/away` typed while a flag is set keeps the first time and replaces the note. A gate, `away-test`, runs the command as it stands in `docs/sop/away.md`. No change to the template, so its version stays 27.
+- **The live copy:** the hook, the skills, both mods (`ctx` and `servers`) and the Gemini commands load from `../workflow-live`, a worktree on main (ADR 030). Sessions opened before 2026-12-29 may still lack the away display and carry the old line that tells them to close at 200k tokens.
 - **Not confirmed:** the away display in the desktop app: it was seen in a real terminal session only, set and removed. A coordinating session on a real round (RUN-2). Both commands in Gemini CLI, and a run left alone with real work in it. From an earlier round: the Next.js logo in the app, and the message there for a server list that cannot be read.
 - **Full gates:** about 30 s side by side by name (`scripts/gates <name>` in parallel, 2026-12-29), about 75 s one after the other. CI runs them on each push.
 
 ## Next, in order
 
-1. The owner's word on the merge of `round/away-first-time`. Then finish it as in `CONTRIBUTING.md`, "Branching", the last item included.
-2. The owner, in a new session of the desktop app: type `/away` and look for "Away since" in the status line; type `/back`, and the line goes within ten seconds.
-3. The owner names the next round's criteria. It is run by a coordinating session if it has two or more slices (ADR 034, RUN-2).
-4. Bring each project from its template version to 27 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
+1. The owner, in a new session of the desktop app: type `/away` and look for "Away since" in the status line; type `/back`, and the line goes within ten seconds.
+2. The owner names the next round's criteria. It is run by a coordinating session if it has two or more slices (ADR 034, RUN-2).
+3. Bring each project from its template version to 27 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Next round
 
@@ -30,7 +29,7 @@ Nothing yet.
 
 ## Waiting on the owner
 
-- The merge of `round/away-first-time`. Recommendation: merge.
+Nothing.
 
 ## Decisions made
 
