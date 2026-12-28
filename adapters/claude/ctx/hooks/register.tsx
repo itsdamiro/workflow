@@ -20,12 +20,44 @@ const line = (n: number, window: number) =>
       ? `🟡 ${k(n)} · close after this slice`
       : `🟢 ${k(n)}`
 
-// A failed reading leaves the line as it was and never blocks the event.
+const LOOK_EVERY_MS = 10000
+
+let size: string | undefined // the size as last read
+let away: string | undefined
+
+// What the owner's `/away` flag says (ADR 026, docs/sop/away.md); undefined when there is none. The git-safety hook looks in the same place.
+async function readAway($: EngineInterface) {
+  let path = ''
+  try {
+    path = (await $.env.get('WORKFLOW_AWAY_FILE')) || `${await $.env.get('HOME')}/.config/workflow/away`
+    const flag = await $.fs.read(path)
+    const field = (name: string) => flag.match(new RegExp(`^${name}: *(.*)$`, 'm'))?.[1]?.trim()
+    const since = field('Away since')
+    const note = field('Note')
+    return `Away${since ? ` since ${since}` : ''}${note && note !== '(none)' ? ` (${note})` : ''}`
+  } catch {
+    const isThere = await $.fs.exists(path).catch(() => false)
+    return isThere ? 'Away' : undefined // the hook goes by the file's existence, so a failed read must not read as "back"
+  }
+}
+
+const show = ($: EngineInterface) => $.ui.status([size, away].filter(Boolean).join(' · ') || undefined)
+
+// A failed reading leaves the size as it was and never blocks the event.
 async function refresh($: EngineInterface) {
   try {
     const { context } = await $.session.usage()
-    $.ui.status(context.tokens == null ? undefined : line(context.tokens, context.window))
+    size = context.tokens == null ? undefined : line(context.tokens, context.window)
   } catch {}
+  away = await readAway($)
+  show($)
+}
+
+// For a session that sits idle while the flag is set or removed in another one.
+async function lookAway($: EngineInterface) {
+  const before = away
+  away = await readAway($)
+  if (away !== before) show($)
 }
 
 const BUSY = ['pending', 'running', 'waiting']
@@ -82,6 +114,7 @@ async function clearAndContinue($: EngineInterface) {
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await refresh($)
+    $.clock.every(LOOK_EVERY_MS, () => lookAway($))
     return next(e)
   })
 

@@ -55,3 +55,15 @@ Criteria:
 - **A script for setting and reading the flag.** It would wrap one write, one read and one delete. Right if the file gains fields that have to be parsed.
 
 **Accepted by the owner** on 2026-12-24, in the request that asked for it. Refusing the pushes that the hook used to ask about (decision 4) is the assistant's reading of "main stays refused", and is listed for the owner in the handoff.
+
+## Amendment (2026-12-29): the status line shows that the owner is away
+
+The owner forgot whether away mode was on: it was visible only in a file and in the handoff's heartbeat line. The owner asked to show it, not to add a button.
+
+**Decision.** While the flag exists, the `ctx` mod (ADR 027) adds "Away since <date, time>" to the status line, after the size, with the owner's note in brackets if there is one. Without the flag it adds nothing. It looks at the start of a session, after each turn and every ten seconds, so a session that sits idle shows it too. The mod only reads the flag. `/away` and `/back` each begin their reply with the new state.
+
+- **AWAY-5.** Goal: the owner sees at a glance whether away mode is on, in every session. Mechanism: the mod reads `$WORKFLOW_AWAY_FILE`, by default `~/.config/workflow/away`, the same file the git-safety hook looks for. Must not change: the size, its colours and its words, and the Clear and continue button. Way back: `/back`. Check: `scripts/gates mod-test`, whose cases cover the flag set, not set, set and removed while a session is idle; then type `/away` in one session and look at another within ten seconds.
+
+**Consequences.** One small file read every ten seconds in each open session. Only Claude Code shows it: Gemini CLI has no such mod, so there the reply to the command is the only sign. A flag file with no time in it reads "Away", because the hook goes by the file's existence alone.
+
+**Alternatives rejected.** A button that shows and switches the state: more to build, and the commands already switch it. Right if typing them turns out to be the obstacle. Looking only after a turn: cheaper, but an idle session, the one the owner comes back to, would show the old state.

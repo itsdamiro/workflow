@@ -4,7 +4,7 @@ For any assistant (ADR 026). The flag is one file per machine, `$WORKFLOW_AWAY_F
 
 ## `/away`: set it
 
-1. Write the flag, with this file's absolute path and the owner's note, if they gave one, in place of the brackets. Running it again replaces the old flag.
+1. Write the flag, with this file's absolute path and the owner's note, if they gave one, in place of the brackets; with no note, leave the Note line out. Running it again replaces the old flag.
 
    ```
    flag="${WORKFLOW_AWAY_FILE:-$HOME/.config/workflow/away}"; mkdir -p "$(dirname "$flag")"
@@ -14,7 +14,7 @@ For any assistant (ADR 026). The flag is one file per machine, `$WORKFLOW_AWAY_F
    NOTE
    ```
 
-2. Say in one line that it is set, and name anything already waiting on the owner, so that they can answer it before they leave. A session that already stopped at a question in another window does not notice the flag: remind them to answer it.
+2. Begin the reply with the new state, read back from the flag: "Away since <date, time>", with the note if there is one. Then name anything already waiting on the owner, so that they can answer it before they leave. A session that already stopped at a question in another window does not notice the flag: remind them to answer it.
 3. Go on with the work, by the rules below.
 
 ## While the flag is set
@@ -32,11 +32,11 @@ When nothing is left that can go on, close the slice light (`docs/sop/handoff.md
 
 ## `/back`: remove it and report
 
-1. Read the flag, then remove that one file: `rm -f "${WORKFLOW_AWAY_FILE:-$HOME/.config/workflow/away}"`. If there was none, say so, take the time from "Owner away since" in the handoff's heartbeat line, and still report.
-2. Report, short, from the handoff and `git log` of the round's branch, not from memory:
+1. Read the flag, then remove that one file: `rm -f "${WORKFLOW_AWAY_FILE:-$HOME/.config/workflow/away}"`. If there was none, take the time from "Owner away since" in the handoff's heartbeat line, and still report.
+2. Begin the reply with the new state: "Not away any more: the flag is removed", or that there was none. Then report, short, from the handoff and `git log` of the round's branch, not from memory:
    - what was done since that time, one line per slice, and whether CI is green;
    - each decision marked "(away)", to confirm or reverse;
    - each parked question, with its recommendation. Put them in one message.
 3. Write the answers through, and take "Owner away since" out of the heartbeat line. A confirmed decision leaves the list, a reversed one becomes the next work, and an answered question leaves "Parked for the owner" and goes into its decision record or "Next, in order".
 
-The report covers the project you are in. In another project, `/back` finds no flag and reports that project's lists.
+Under Claude Code the status line of every session shows "Away since <date, time>" while the flag exists, and drops it within ten seconds of its removal (the `ctx` mod). The report covers the project you are in. In another project, `/back` finds no flag and reports that project's lists.
