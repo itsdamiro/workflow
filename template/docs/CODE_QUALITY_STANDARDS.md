@@ -87,5 +87,5 @@ Rules:
 - **Read-only unless the task is to edit, and then it owns its files.** Two writers on one file lose work. For parallel edits use separate worktrees (`docs/reference/CODE_REVIEW_STANDARDS.md`, "Parallel slices"). A mutation run owns the file it mutates, so never two at once on one file.
 - **It does not commit, push, or change shared state** (settings, data folders, a port in use). The owner's go-ahead rule and the git-safety hook apply to it as to you. Scratch servers get their own port, and it stops only its own.
 - **Its report is a claim, not evidence.** Verify what matters (§7) before relying on it or repeating it as fact; they overclaim and miss things like anyone.
-- **Spend what the task earns.** Each agent costs a full context; fan out when the work is independent and large, not by habit. Prefer one focused agent over five vague ones.
+- **Spend what the task earns.** Each agent costs a full context; fan out when the work is independent and large, not by habit. Prefer one focused agent over five vague ones. A round of two or more slices has one per slice (`CLOSING_A_SLICE.md`).
 - **Write outcomes to files.** Findings that matter go into the decision record, the gotchas file or the handoff, not only into a conversation that will be summarized away.

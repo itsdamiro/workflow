@@ -9,4 +9,4 @@ The checklist lives in the project, not here: read `docs/CLOSING_A_SLICE.md` and
 
 If the file is missing, the project has not adopted the template: say so and offer to run the template's `adopt.sh <project>` (the `template/` folder of the workflow repository). Do not improvise a different checklist.
 
-Run commands the project already has (`scripts/gates`, `scripts/mutate.py`) instead of retyping them. Commit and push on the round's branch as the checklist says; nothing goes to main without the owner's word.
+Run commands the project already has (`scripts/gates`, `scripts/mutate.py`) instead of retyping them. Commit and push on the round's branch as the checklist says, unless you are a subagent building a slice: then report and commit nothing; nothing goes to main without the owner's word.

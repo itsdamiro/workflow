@@ -11,3 +11,4 @@ AGENTS.md
 __pycache__/
 # Types Claude Code writes beside a mod it loads from a folder
 adapters/claude/ctx/.claude-plugin/types/
+adapters/claude/*/tsconfig.json

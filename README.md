@@ -76,7 +76,7 @@ Adds one row to `<vault>/Projects/<name>/<name> - Stats.md`: the day, the commit
 scripts/gates mod-test   # the mod's tests; they need the claude program, on the PATH or in the desktop app
 ```
 
-A mod for the status line: green, yellow ("close after this slice") from 150k tokens, red ("clear now") from 200k, when it also tells the assistant to close. To load it, name the `adapters/claude/ctx` folder of the live copy (`../workflow-live`, a worktree that stays on main) by its absolute path in `CLAUDE_CODE_PLUGIN_DIRS`, in the `env` block of the Claude Code user settings, and open a new session. To try a change before its merge, start one session with the variable set to this checkout's folder. See ADR 027 and ADR 030.
+A mod for the status line: green, yellow ("close after this slice") from 150k tokens, red ("clear now") from 200k. While the owner is away it adds "Away since" with the time and the note (ADR 026). The words about the size are for the owner; the assistant lets the tool compact and carries on (ADR 034). To load it, name the `adapters/claude/ctx` folder of the live copy (`../workflow-live`, a worktree that stays on main) by its absolute path in `CLAUDE_CODE_PLUGIN_DIRS`, in the `env` block of the Claude Code user settings, and open a new session. To try a change before its merge, start one session with the variable set to this checkout's folder. See ADR 027 and ADR 030.
 
 ### Switch a project's servers on and off (Claude Code)
 

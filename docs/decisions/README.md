@@ -35,3 +35,4 @@ Lightweight records for anything durable. Format: `TEMPLATE.md`. Standard: `docs
 | [031](031-the-mods-tests-are-a-gate.md) | The mod's tests are a gate, and CI installs the program they need | Accepted |
 | [032](032-the-stats-row-shows-round-time-and-rework.md) | The stats row shows how long a round took and what changed after the walk's handoff | Accepted |
 | [033](033-server-toggles-beside-the-chat.md) | A project's servers are switched on and off by their logos beside the chat | Accepted |
+| [034](034-sessions-compact-and-a-coordinator-runs-the-round.md) | A session never stops for its context size, and a coordinating session runs each round | Accepted |

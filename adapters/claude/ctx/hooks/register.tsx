@@ -11,25 +11,53 @@ const HARD_SHARE = 0.9
 
 const k = (n: number) => `${Math.round(n / 1000)}k`
 
-const isRed = (n: number, window: number) => n >= Math.min(HARD, window * HARD_SHARE)
-
+// For the owner only: the assistant is not told, and does not stop for its size (ADR 034).
 // The status line takes plain text, so the colour is an emoji dot.
 const line = (n: number, window: number) =>
-  isRed(n, window)
+  n >= Math.min(HARD, window * HARD_SHARE)
     ? `🔴 ${k(n)} · clear now`
     : n >= Math.min(SOFT, window * SOFT_SHARE)
       ? `🟡 ${k(n)} · close after this slice`
       : `🟢 ${k(n)}`
 
-const forAssistant = (n: number) =>
-  `This session holds ${k(n)} tokens of context, past the limit. Finish the current step, close the slice with the handoff, and tell the owner that a fresh session is due.`
+const LOOK_EVERY_MS = 10000
 
-// A failed reading leaves the line as it was and never blocks the event.
+let size: string | undefined // the size as last read
+let away: string | undefined
+
+// What the owner's `/away` flag says (ADR 026, docs/sop/away.md); undefined when there is none. The git-safety hook looks in the same place.
+async function readAway($: EngineInterface) {
+  let path = ''
+  try {
+    path = (await $.env.get('WORKFLOW_AWAY_FILE')) || `${await $.env.get('HOME')}/.config/workflow/away`
+    const flag = await $.fs.read(path)
+    const field = (name: string) => flag.match(new RegExp(`^${name}: *(.*)$`, 'm'))?.[1]?.trim()
+    const since = field('Away since')
+    const note = field('Note')
+    return `Away${since ? ` since ${since}` : ''}${note && note !== '(none)' ? ` (${note})` : ''}`
+  } catch {
+    const isThere = await $.fs.exists(path).catch(() => false)
+    return isThere ? 'Away' : undefined // the hook goes by the file's existence, so a failed read must not read as "back"
+  }
+}
+
+const show = ($: EngineInterface) => $.ui.status([size, away].filter(Boolean).join(' · ') || undefined)
+
+// A failed reading leaves the size as it was and never blocks the event.
 async function refresh($: EngineInterface) {
   try {
     const { context } = await $.session.usage()
-    $.ui.status(context.tokens == null ? undefined : line(context.tokens, context.window))
+    size = context.tokens == null ? undefined : line(context.tokens, context.window)
   } catch {}
+  away = await readAway($)
+  show($)
+}
+
+// For a session that sits idle while the flag is set or removed in another one.
+async function lookAway($: EngineInterface) {
+  const before = away
+  away = await readAway($)
+  if (away !== before) show($)
 }
 
 const BUSY = ['pending', 'running', 'waiting']
@@ -86,6 +114,7 @@ async function clearAndContinue($: EngineInterface) {
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await refresh($)
+    $.clock.every(LOOK_EVERY_MS, () => lookAway($))
     return next(e)
   })
 
@@ -117,15 +146,5 @@ export const register: Register = on => {
         <Button key="continue" label="Clear and continue" onPress={() => clearAndContinue($)} />
       </Box>
     )
-  })
-
-  // At red the assistant is told too. A failed reading adds nothing, and the prompt always goes on.
-  on('prompt.submit', async ($, e, next) => {
-    const context = [...(e.context ?? [])]
-    try {
-      const { context: size } = await $.session.usage()
-      if (size.tokens != null && isRed(size.tokens, size.window)) context.push(forAssistant(size.tokens))
-    } catch {}
-    return next(context.length ? { ...e, context } : e)
   })
 }

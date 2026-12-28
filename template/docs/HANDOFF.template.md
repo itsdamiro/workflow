@@ -4,7 +4,7 @@
 
 ## Now
 
-- **Last active:** [time, e.g. 2026-01-15 14:20]; doing: [step]; next: [exact next step] *(the heartbeat: rewrite it at every commit, gate run, review and merge, and before stopping for any reason; while the owner is away it ends with "Owner away since [time]")*
+- **Last active:** [time, e.g. 2026-01-15 14:20]; doing: [step]; next: [exact next step] *(the heartbeat: rewrite it before every slice, at every commit, gate run, review and merge, and before stopping for any reason; while the owner is away it ends with "Owner away since [time]")*
 - **Active branch:** `round/<n>` [main's copy is how a new session finds it; the round's last handoff writes "`round/7` until it is merged, then `round/8`", or "then none"]
 - **Working on:** [one line: the slice or task, and its decision record]
 - **Done when:** [the acceptance check, one line]
@@ -18,7 +18,7 @@
 
 ## Next round
 
-- [criteria beyond this round's three to five, in the owner's order]
+- [criteria beyond this round's three to five, and new work for later, in the owner's order; read at each slice boundary]
 
 ## Your walk
 

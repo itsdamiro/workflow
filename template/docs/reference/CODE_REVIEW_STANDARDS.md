@@ -57,7 +57,7 @@ One worktree and one branch per slice, for slices that do not touch the same fil
 
 ```
 git worktree add ../<project>-<slice> -b slice/<slice> round/<n>   # a new worktree has no ignored files: copy CLAUDE.md and .claude/ into it
-# in the worktree: build, fast gates, review, commit; do not push slice/<slice>, since a rebase would then need a force-push
+# in the worktree: the subagent builds; the coordinator then runs the fast gates, the review and the commit; do not push slice/<slice>, since a rebase would then need a force-push
 git rebase round/<n>                       # in the worktree; settle conflicts here, then run the fast gates again
 git merge --ff-only slice/<slice>          # in the main checkout, on round/<n>; then push the round
 git worktree remove ../<project>-<slice> && git branch -d slice/<slice>

@@ -42,9 +42,11 @@ When a question is needed, ask it once, give a recommendation with the reason, a
 
 ## Assume interruption — write state through, don't rely on conversation
 
-Context windows are volatile and bounded; a session can be summarized, compacted, or simply end mid-task. Proactively persist key decisions, architectural milestones, and working state to files and docs as the work happens — not just at the end, and not only in the conversation itself. A decision that only exists in chat history didn't really get made; write it down where the next session (or the next person) will actually find it.
+Context windows are volatile and bounded; a session can be summarized, compacted, or simply end mid-task. Proactively persist key decisions, architectural milestones, and working state to files and docs as the work happens — not just at the end, and not only in the conversation itself.
 
-The "Last active" line of `docs/HANDOFF.md` is the heartbeat. Rewrite it, with the time from the clock, at every commit, gate run, review and merge, and before stopping for any reason, a question to the owner included. A closed slice reads "doing: nothing, slice closed". Before a session ends in the middle of a slice, commit and push that line on its own.
+The "Last active" line of `docs/HANDOFF.md` is the heartbeat. Rewrite it, with the time from the clock, before every slice, at every commit, gate run, review and merge, and before stopping for any reason, a question to the owner included. A closed slice reads "doing: nothing, slice closed". Before a session ends in the middle of a slice, commit and push that line on its own.
+
+Never stop because the context is filling: let the tool compact and carry on (ADR 034 of the workflow repository). Afterwards read `docs/HANDOFF.md`, heartbeat first, then the two standards and `docs/CLOSING_A_SLICE.md` again: the compaction may have dropped the rules.
 
 Where each kind of thing goes: a **decision** is a record in `docs/decisions/`; a **trap or recipe** is in `docs/reference/GOTCHAS.md`; a **number or a commit** is not written down at all (the gates and `git log` say it today), except how long the last full run of the gates took, which nothing else records. `docs/HANDOFF.md` is committed on the round's branch and holds only what is volatile (where the work stands, what is next, what waits on the owner), stays short, and is rewritten, not appended to. A handoff that copies facts from elsewhere goes stale; when a claim in the docs stops being true, search for every place that makes it (`docs/CLOSING_A_SLICE.md`, step 8).
 

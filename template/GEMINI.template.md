@@ -8,7 +8,7 @@ This file mirrors `CLAUDE.md` on purpose: both assistants work in this repo and 
 
 1. Run `git fetch --prune` and switch to the open round: `git branch -a --no-merged origin/main --list '*round/*'` lists it, and main's `docs/HANDOFF.md` names it. Then read `docs/HANDOFF.md` there, "Last active" first.
 2. Read `docs/COLLABORATION_STANDARDS.md` and `docs/CODE_QUALITY_STANDARDS.md`. They are binding, not background: candid over flattering, state written through to files, evidence before "done", no simulated delays, and a short list of decisions that wait for the owner ("When to ask", plus "Owner decides" below); everything else is decided and logged.
-3. Closing a slice of work follows `docs/CLOSING_A_SLICE.md`. The reasons, only when you need them: `docs/DEVELOPMENT_PROCESS.md`.
+3. Before starting a round or closing a slice, read `docs/CLOSING_A_SLICE.md`: it says who builds, who commits and how a slice is closed. The reasons, only when you need them: `docs/DEVELOPMENT_PROCESS.md`.
 
 ## Primary commands
 

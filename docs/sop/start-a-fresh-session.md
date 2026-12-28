@@ -1,11 +1,12 @@
 # SOP: start a fresh session from a handoff
 
-For any assistant. A long session re-reads its whole conversation on every message, so the cheap way to continue is to start fresh from the written handoff (ADR 001). This procedure covers when to do it and how to begin.
+For any assistant. A long session re-reads its whole conversation on every message, so starting fresh from the written handoff is the cheap way to continue (ADR 001). It is the owner's choice: a session never stops by itself because it has grown long, but lets the tool compact and carries on (ADR 034). This procedure covers when a fresh start fits and how to begin.
 
 ## When to restart
 
-- A slice is closed (`docs/sop/handoff.md` is done).
-- Or the session has grown long: soft limit about 150k tokens of context, hard limit about 200k. Under Claude Code the `ctx` mod shows the size and, past the hard limit, tells the assistant (ADR 027); when it does, tell the owner. Finish the step you are on, then close the slice; do not restart halfway through an edit.
+- A slice is closed (`docs/sop/handoff.md` is done) and the owner wants a fresh session, for the cost or to change model. Under Claude Code the `ctx` mod shows the owner the size, yellow from about 150k tokens of context and red from about 200k (ADR 027).
+- Or a session ended by itself.
+- Not halfway through an edit.
 - Not while work is uncommitted and undescribed: write the state to a file first, or the next session cannot know it.
 
 ## Before you leave the old session

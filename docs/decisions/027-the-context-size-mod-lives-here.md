@@ -11,7 +11,7 @@ tags: [type/decision, status/accepted, project/workflow, topic/cost, topic/obser
 
 # 027 — The context-size mod lives in this repository, and at the hard limit it tells the assistant too
 
-> **Partly replaced on 2026-12-23** by [030](030-the-live-copy-is-a-worktree-on-main.md) (the live mod loads from a second checkout that stays on main) and by [031](031-the-mods-tests-are-a-gate.md) (the mod's tests are a gate); this record stays as written.
+> **Partly replaced on 2026-12-23** by [030](030-the-live-copy-is-a-worktree-on-main.md) (the live mod loads from a second checkout that stays on main) and by [031](031-the-mods-tests-are-a-gate.md) (the mod's tests are a gate); this record stays as written. **Partly replaced again on 2026-12-29** by [034](034-sessions-compact-and-a-coordinator-runs-the-round.md): the mod no longer tells the assistant to close at red (decision 3 and MOD-3). **Added to on 2026-12-29** by an amendment of [026](026-away-and-back.md): the status line also shows that the owner is away.
 
 > **Summary.** The `ctx` status-line mod moves from an unversioned folder to `adapters/claude/ctx`, which becomes its only copy. Yellow (150k) reads "close after this slice"; red (200k) stays "clear now" and also adds one line for the assistant to each prompt. It never blocks a prompt. The cost is that the live mod follows whatever branch this checkout is on.
 

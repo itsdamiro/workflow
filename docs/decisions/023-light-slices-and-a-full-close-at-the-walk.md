@@ -11,6 +11,8 @@ tags: [type/decision, status/accepted, project/workflow, topic/cost, topic/obser
 
 # 023 — A slice inside a round closes light, and the full close runs once, at the owner's walk
 
+> **Added to on 2026-12-29** by [034](034-sessions-compact-and-a-coordinator-runs-the-round.md): the heartbeat is also current before every slice, and a coordinating session runs a round of two or more slices; this record stays as written.
+
 > **Summary.** A slice in the middle of a round only commits, pushes and updates the handoff; the vault work, the full gates and a walk list come once, at the handoff for the owner's walk. A heartbeat line, worktrees for parallel work, checkable criteria and rounds of three to five remove the usual delays. The cost is that the vault hears about a round later.
 
 ## Context
