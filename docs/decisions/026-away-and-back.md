@@ -67,3 +67,15 @@ The owner forgot whether away mode was on: it was visible only in a file and in 
 **Consequences.** One small file read every ten seconds in each open session. Only Claude Code shows it: Gemini CLI has no such mod, so there the reply to the command is the only sign. A flag file with no time in it reads "Away", because the hook goes by the file's existence alone.
 
 **Alternatives rejected.** A button that shows and switches the state: more to build, and the commands already switch it. Right if typing them turns out to be the obstacle. Looking only after a turn: cheaper, but an idle session, the one the owner comes back to, would show the old state.
+
+## Amendment (2026-12-29): a second `/away` keeps the first time
+
+`/away` was typed while a flag from nine hours earlier was still set. The new flag replaced it, so `/back`, which reports from the time in the flag, would have left out what was done in those hours. The owner approved the change on 2026-12-29.
+
+**Decision.** `/away` typed while a flag exists keeps the "Away since" line of that flag and writes the rest anew. A flag with no time in it gets the present time. The note is the one typed last: `/away` with no note removes the earlier one.
+
+- **AWAY-6.** Goal: `/back` reports on the whole absence, however often `/away` was typed. Mechanism: the command in `docs/sop/away.md`, "`/away`: set it". Must not change: the first `/away`, the format of the flag, which the `ctx` mod reads, and that only the owner sets it. Way back: `/back`, then `/away`, starts from the present time. Check: `scripts/gates away-test`, which runs the command as it stands in the procedure.
+
+**Consequences.** If the owner came back without typing `/back`, the next `/away` counts from the earlier absence, and the report covers more than it has to. That is the safer mistake: nothing is left out.
+
+**Alternatives rejected.** Leave it: the report is short by the part the owner has not seen. Keep both times: a second field for the mod and the procedure to read, with nothing that uses it. Keep the earlier note when none is typed: "back around 6" may no longer hold, and there would be no way to remove it without `/back`.

@@ -4,17 +4,18 @@ For any assistant (ADR 026). The flag is one file per machine, `$WORKFLOW_AWAY_F
 
 ## `/away`: set it
 
-1. Write the flag, with this file's absolute path and the owner's note, if they gave one, in place of the brackets; with no note, leave the Note line out. Running it again replaces the old flag.
+1. Write the flag, with this file's absolute path and the owner's note, if they gave one, in place of the brackets; with no note, leave the Note line out. Running it again keeps the time of the first flag, so that `/back` reports on the whole absence, and replaces the rest, the note included.
 
    ```
    flag="${WORKFLOW_AWAY_FILE:-$HOME/.config/workflow/away}"; mkdir -p "$(dirname "$flag")"
-   { date '+Away since: %Y-%m-%d %H:%M'; cat <<'NOTE'; } > "$flag"
+   since="$(grep '^Away since: [0-9]' "$flag" 2>/dev/null || date '+Away since: %Y-%m-%d %H:%M')"
+   { echo "$since"; cat <<'NOTE'; } > "$flag"
    Procedure: [absolute path of this file]
    Note: [the owner's note]
    NOTE
    ```
 
-2. Begin the reply with the new state, read back from the flag: "Away since <date, time>", with the note if there is one. Then name anything already waiting on the owner, so that they can answer it before they leave. A session that already stopped at a question in another window does not notice the flag: remind them to answer it.
+2. Begin the reply with the new state, read back from the flag: "Away since <date, time>", with the note if there is one. If that is the time of an earlier flag, say that it was kept, and that `/back` and then `/away` starts from now. Then name anything already waiting on the owner, so that they can answer it before they leave. A session that already stopped at a question in another window does not notice the flag: remind them to answer it.
 3. Go on with the work, by the rules below.
 
 ## While the flag is set
