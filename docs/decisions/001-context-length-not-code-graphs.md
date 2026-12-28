@@ -11,6 +11,8 @@ tags: [type/decision, status/accepted, project/workflow, topic/cost]
 
 # 001 — Spend effort on session length, not on a code graph
 
+> **Partly replaced on 2026-12-29** by [034](034-sessions-compact-and-a-coordinator-runs-the-round.md): a session lets the tool compact and carries on, instead of closing because it has grown long; this record stays as written.
+
 > **Summary.** Measured on one project's Claude Code transcripts, reading code is a small share of token use; carrying a long conversation is the large one. So the first work is making handoffs cheap and sessions short, not adding a code graph.
 
 ## Context

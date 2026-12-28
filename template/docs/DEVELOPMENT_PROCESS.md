@@ -50,13 +50,17 @@ A choice that will outlive the task also gets a decision record before the code:
 
 ## 3. A round and its slices
 
-A round is the work between two walks by the owner: a set of slices that together are worth looking at. A slice is one shippable step, about one decision record's worth, and it is closed with the checklist in [CLOSING_A_SLICE.md](CLOSING_A_SLICE.md). A slice that changes no behaviour a test would pin runs the short form of it. A round has three to five criteria by default, and more wait under "Next round" in the handoff.
+A round is the work between two walks by the owner: a set of slices that together are worth looking at. A slice is one shippable step, about one decision record's worth, and it is closed with the checklist in [CLOSING_A_SLICE.md](CLOSING_A_SLICE.md). A slice that changes no behaviour a test would pin runs the short form of it. A round has three to five criteria by default. New work for later goes under "Next round" in the handoff, which is read at each slice boundary; there is no separate queue file.
 
 **Why:** a slice is small enough to review properly and to undo on its own. A round is big enough to be worth the owner's time. If the owner were asked at every slice, the work would stop at every slice. With ten criteria in a round, the feedback on the first comes a day after it was built.
 
 Each new test is seen to fail once before it is trusted, generated output is committed apart from its source, and every document a slice made untrue is corrected in the same slice.
 
 **Why:** a test that cannot fail is the commonest way a green run lies. A reviewer cannot read a diff buried in built files. A document that disagrees with the code is worse than none, because the next session believes it.
+
+A round of two or more slices is run by a coordinating session. It gives each slice to a fresh subagent with a full brief: the criterion, its Check, the files and the closing checklist. The subagent builds, reports and gets back what a gate or a review finds. The coordinator hands out the slices, has them reviewed, runs the gates, commits, pushes the round's branch and keeps the handoff. A single small slice may be done directly, and a tool without subagents works through the slices in one session (ADR 034).
+
+**Why:** a session that builds every slice fills with files and test output that the next slice does not need. A coordinator holds only briefs and reports, so it can see a whole round through. The price is more tokens per round: each subagent starts from nothing, and its work is read again for the review.
 
 Slices that do not touch the same files can run side by side, each in its own git worktree, rebased onto the round's branch: [CODE_REVIEW_STANDARDS.md](reference/CODE_REVIEW_STANDARDS.md), "Parallel slices".
 
@@ -106,9 +110,13 @@ A slice inside a round closes light: commit, push, and `docs/HANDOFF.md` rewritt
 
 **Why:** an assistant starts every session knowing nothing, and a long session gets dearer with each message. A good handoff makes stopping cheap, so work can stop at any slice, on purpose or not. The vault and the pattern scan are about the round, so doing them for every slice cost reading and judgment and told nobody anything new.
 
-The first line under "Now" is the heartbeat: when the assistant was last active, what it was doing and the exact next step. It is rewritten at every commit, gate run, review and merge, and before any stop.
+The first line under "Now" is the heartbeat: when the assistant was last active, what it was doing and the exact next step. It is rewritten before every slice, at every commit, gate run, review and merge, and before any stop.
 
 **Why:** a stopped session looks the same as a busy one from outside, and hours went by before anyone noticed. A time that has stopped moving shows it at a glance, and one "continue" is then enough to go on. Nothing restarts by itself yet (ADR 019).
+
+A session does not stop because its context is filling. It lets the tool compact the conversation and carries on from the heartbeat (ADR 034).
+
+**Why:** a session that stops at its limit waits for someone to notice. Compaction drops detail from the conversation, which costs little when the state is already in files and the rules are read again.
 
 The round ends with the owner's walk. The owner uses the real thing, follows "Your walk" (one line per criterion: what to do, what to expect), and reads the "Decisions made" list. Each decision is accepted or reversed. What the walk turns up becomes new criteria, and those are the start of the next slice.
 

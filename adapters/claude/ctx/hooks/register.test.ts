@@ -62,53 +62,13 @@ test('a failed reading leaves the line alone and the event goes on', async ($, o
   expect(shown).toEqual([])
 })
 
-// Sends one prompt at the given size and returns what entered the conversation.
-async function send(usage: () => { tokens?: number; window: number }, $: any, on: any) {
+test('far past the limit a prompt still arrives as typed: the assistant is not told to stop (ADR 034)', async ($, on) => {
   const entered: { text: string; context?: readonly string[] }[] = []
-  on('session.usage', () => ({ value: { startedAt: 0, rateLimits: [], context: usage() } }))
+  on('session.usage', () => ({ value: { startedAt: 0, rateLimits: [], context: { tokens: 900000, window: 1000000 } } }))
   on('prompt.submit', (_: unknown, e: { text: string; context?: readonly string[] }) => {
     entered.push({ text: e.text, context: e.context })
-    return { text: e.text, context: e.context }
+    return { text: e.text }
   })
   await $.prompt.submit({ text: 'carry on' })
-  return entered
-}
-
-test('at red the prompt carries one line for the assistant', async ($, on) => {
-  const [prompt, ...rest] = await send(() => ({ tokens: 200000, window: 1000000 }), $, on)
-  expect(rest).toEqual([])
-  expect(prompt!.text).toBe('carry on')
-  expect(prompt!.context).toEqual([
-    'This session holds 200k tokens of context, past the limit. Finish the current step, close the slice with the handoff, and tell the owner that a fresh session is due.',
-  ])
-})
-
-test('just below red the prompt carries nothing', async ($, on) => {
-  const entered = await send(() => ({ tokens: 199999, window: 1000000 }), $, on)
   expect(entered).toEqual([{ text: 'carry on', context: undefined }])
-})
-
-test('a small window adds the line at its own share', async ($, on) => {
-  let tokens = 89999
-  const entered = await send(() => ({ tokens, window: 100000 }), $, on)
-  tokens = 90000
-  await ($ as any).prompt.submit({ text: 'and again' })
-  expect(entered.map(p => p.context?.length ?? 0)).toEqual([0, 1])
-})
-
-test('a size that cannot be read never stops the prompt', async ($, on) => {
-  const entered = await send(() => { throw new Error('no usage') }, $, on)
-  expect(entered).toEqual([{ text: 'carry on', context: undefined }])
-})
-
-test('no size yet adds nothing', async ($, on) => {
-  const entered = await send(() => ({ window: 200000 }), $, on)
-  expect(entered).toEqual([{ text: 'carry on', context: undefined }])
-})
-
-test('at red the line comes after what the prompt already carried', async ($, on) => {
-  const entered = await send(() => ({ tokens: 200000, window: 1000000 }), $, on)
-  await ($ as any).prompt.submit({ text: 'with a note', context: ['a note'] })
-  expect(entered[1]!.context!.length).toBe(2)
-  expect(entered[1]!.context![0]).toBe('a note')
 })
