@@ -10,32 +10,37 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-25 02:08; doing: nothing, slice closed: `/away` was typed in a real session and set the flag; next: `/back`, step 1 below. Owner away since 2026-12-25 02:08
-- **Active branch:** `round/away-trial`, cut from main while the owner was away because nothing may be committed on main. It holds only this handoff. The next round can go on from it or replace it.
-- **The live copy:** the hook, the skills, both mods (`ctx` and `servers`) and the Gemini commands load from `../workflow-live`, a worktree on main (ADR 030). Checked on this machine on 2026-12-24: `/away` and `/back` are linked there, and both paths in `CLAUDE_CODE_PLUGIN_DIRS` point there.
-- **Not confirmed:** `/back` as a typed command, both commands in Gemini CLI, and a run left alone with real work in it: this one had none. `/away` in Claude Code works. From the round before: the Next.js logo in the app, which has no test either, and in the app the message for a server list that cannot be read, which has one. The owner walked the rest and reported "All passed".
-- **Full gates:** about 75 s one after the other; side by side by name is faster (`scripts/gates <name>` in parallel). CI runs them on each push.
+- **Last active:** 2026-12-29 03:35; doing: nothing, slice closed: ADR 034 and the away display are built and reviewed; next: the owner's word on the merge, step 1 below. Owner away since 2026-12-25 02:08
+- **Active branch:** `round/away-trial` until it is merged, then none. Its name is from its first commit; it holds two slices.
+- **What it holds:** ADR 034 (a session lets the tool compact and carries on; a coordinating session runs a round of two or more slices), template version 26. The amendment of ADR 026 (the status line says "Away since" while the flag exists), template version 27.
+- **The live copy:** the hook, the skills, both mods (`ctx` and `servers`) and the Gemini commands load from `../workflow-live`, a worktree on main (ADR 030). Until the merge and the step after it, sessions still get the old line that tells them to close at 200k tokens, and no away display.
+- **Not confirmed:** the away display in the desktop app: it was seen in a real terminal session only, set and removed. A coordinating session on a real round (RUN-2). `/back` as a typed command, both commands in Gemini CLI, and a run left alone with real work in it. From an earlier round: the Next.js logo in the app, and the message there for a server list that cannot be read.
+- **Full gates:** about 30 s side by side by name (`scripts/gates <name>` in parallel, 2026-12-29), about 75 s one after the other. CI runs them on each push.
 
 ## Next, in order
 
-1. The owner types `/back` and checks its report. To test a run left alone, type `/away` again once there is real work under this heading.
-2. The owner names the next round's criteria (parked below).
-3. Bring each project from its template version to 25 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
+1. On the owner's yes: merge `round/away-trial` and move the live copy (`CONTRIBUTING.md`, "Branching"). No skill or command was added, so the installer need not run again.
+2. In a session opened after that: the status line shows "Away since" while the flag is set; `/back` begins its reply with the new state, and the line goes within ten seconds.
+3. Bring each project from its template version to 27 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
+
+## Next round
+
+- `/away` typed a second time replaces the flag, so the first time is lost and `/back` reports only from the second. Keep the first time, or leave it.
 
 ## Waiting on the owner
 
-None.
-
-## Parked for the owner
-
-- **What is the next round about?** No criteria are waiting, and an assistant does not choose them. Recommendation: start from what the `/away` trial shows. One candidate so far: typing `/away` a second time replaces the flag, so the first time is lost and `/back` reports only from the second. Options: keep the first time, or leave it as `docs/sop/away.md` says now.
+- **Merge `round/away-trial` to main?** Recommendation: yes. Both slices were asked for, reviewed and pass every gate.
+- **Item 3 of "Start here" in this repository's own local `CLAUDE.md`** still names the checklist only for closing. The template now says to read it before starting a round too. Recommendation: copy the new wording; the file is the owner's and is not committed.
 
 ## Decisions made
 
+- The `ctx` mod's line that told the assistant to close at the limit is removed (it amends ADR 027). The words "close after this slice" and "clear now" stay, for the owner. Alternative: drop those too.
+- After a compaction a session reads the handoff, the two standards and the checklist again. This goes beyond the request; it costs one reading each time. Alternative: the heartbeat only.
+- A round of one full slice is not covered by "two or more slices" or by "a single small slice", and was left so. Alternative: say that any single slice may be done directly.
+- Both slices were built directly, not by subagents: the second was asked for while the first was closing. Alternative: a coordinating session from here on, as ADR 034 says.
+- The status line looks for the flag every ten seconds, so that idle sessions show it. Alternative: after each turn only.
 - (away) A flag from 2026-12-24 16:57 was already set and was replaced, as `docs/sop/away.md` says. For `/back`, count from that earlier time. Alternative: keep the old flag.
-- (away) The branch `round/away-trial` was cut only to hold this handoff. Alternative: leave the handoff on main out of date until the owner is back.
-- "Parked for the owner" is in the handoff only when something is parked; "Waiting on the owner" stays as it was. Alternative: one section for both.
-- The `/handoff` skill said that the repository is two levels above its folder; it is three. Corrected in passing.
+- (away) The branch `round/away-trial` was cut because nothing may be committed on main. Alternative: leave the handoff on main out of date.
 
 ## How to pick this up cold
 
