@@ -10,17 +10,17 @@ Terms:
 
 ## Now
 
-- **Last active:** 2026-12-29 03:35; doing: nothing, slice closed: ADR 034 and the away display are built and reviewed; next: the owner's word on the merge, step 1 below. Owner away since 2026-12-25 02:08
-- **Active branch:** `round/away-trial` until it is merged, then none. Its name is from its first commit; it holds two slices.
-- **What it holds:** ADR 034 (a session lets the tool compact and carries on; a coordinating session runs a round of two or more slices), template version 26. The amendment of ADR 026 (the status line says "Away since" while the flag exists), template version 27.
-- **The live copy:** the hook, the skills, both mods (`ctx` and `servers`) and the Gemini commands load from `../workflow-live`, a worktree on main (ADR 030). Until the merge and the step after it, sessions still get the old line that tells them to close at 200k tokens, and no away display.
+- **Last active:** 2026-12-29 03:40; doing: nothing, round merged: the owner approved the merge of `round/away-trial` (ADR 034, the amendment of ADR 026) on 2026-12-29; next: step 1 below. Owner away since 2026-12-25 02:08
+- **Active branch:** none. The next round starts from main, on its own branch. If `round/away-trial` still exists, its merge was interrupted: finish it (`CONTRIBUTING.md`, "Branching", the last item included).
+- **What the round brought:** ADR 034 (a session lets the tool compact and carries on; a coordinating session runs a round of two or more slices), template version 26. The amendment of ADR 026 (the status line says "Away since" while the flag exists), template version 27.
+- **The live copy:** the hook, the skills, both mods (`ctx` and `servers`) and the Gemini commands load from `../workflow-live`, a worktree on main (ADR 030). Sessions opened before it moved to this merge may still get the old line that tells them to close at 200k tokens, and no away display.
 - **Not confirmed:** the away display in the desktop app: it was seen in a real terminal session only, set and removed. A coordinating session on a real round (RUN-2). `/back` as a typed command, both commands in Gemini CLI, and a run left alone with real work in it. From an earlier round: the Next.js logo in the app, and the message there for a server list that cannot be read.
 - **Full gates:** about 30 s side by side by name (`scripts/gates <name>` in parallel, 2026-12-29), about 75 s one after the other. CI runs them on each push.
 
 ## Next, in order
 
-1. On the owner's yes: merge `round/away-trial` and move the live copy (`CONTRIBUTING.md`, "Branching"). No skill or command was added, so the installer need not run again.
-2. In a session opened after that: the status line shows "Away since" while the flag is set; `/back` begins its reply with the new state, and the line goes within ten seconds.
+1. In a new session: the status line shows "Away since" while the flag is set; `/back` begins its reply with the new state, and the line goes within ten seconds.
+2. The owner names the next round's criteria; one candidate is under "Next round". It is run by a coordinating session if it has two or more slices (ADR 034, RUN-2).
 3. Bring each project from its template version to 27 when the owner next works in it: `docs/sop/adopt-the-template.md`, "Later". From version 21, update `scripts/gates` first.
 
 ## Next round
@@ -29,7 +29,6 @@ Terms:
 
 ## Waiting on the owner
 
-- **Merge `round/away-trial` to main?** Recommendation: yes. Both slices were asked for, reviewed and pass every gate.
 - **Item 3 of "Start here" in this repository's own local `CLAUDE.md`** still names the checklist only for closing. The template now says to read it before starting a round too. Recommendation: copy the new wording; the file is the owner's and is not committed.
 
 ## Decisions made
